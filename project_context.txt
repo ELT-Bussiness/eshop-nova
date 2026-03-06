@@ -1,0 +1,5784 @@
+Project Context From: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova
+Generated On: ven. 06 mars 2026 16:19:46 WAT
+===============================================
+Ignored Directory Patterns: .* node_modules vendor build dist target __pycache__ .next cache target storage
+Ignored File Patterns: *.log *.jar *.pdf *.class *.sqlite project_context.txt package-lock.json yarn.lock composer.lock *.ico pnpm-lock.yaml
+===============================================
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/contact/page.tsx
+
+"use client";
+
+import React from "react";
+import dynamic from "next/dynamic";
+import Navbar from "@/components/layout/Navbar";
+import CTASection from "@/components/sections/CTASection";
+import Footer from "@/components/layout/Footer";
+
+const CursorGlow = dynamic(() => import("@/components/ui/CursorGlow"), { ssr: false });
+
+export default function ContactPage() {
+  return (
+    <>
+      <CursorGlow />
+      <Navbar />
+      <main className="noise" style={{ background: "var(--bg)" }}>
+        <CTASection />
+      </main>
+      <Footer />
+    </>
+  );
+}
+// END OF FILE: app/contact/page.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/demo/page.tsx
+
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import Navbar from "@/components/layout/Navbar";
+
+type Origin = { x: number; y: number; t: number };
+
+function getOrigin(): Origin | null {
+  try {
+    const raw = sessionStorage.getItem("eshopnova-demo-origin");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<Origin>;
+    if (typeof parsed.x !== "number" || typeof parsed.y !== "number") return null;
+    return { x: parsed.x, y: parsed.y, t: typeof parsed.t === "number" ? parsed.t : Date.now() };
+  } catch {
+    return null;
+  }
+}
+
+type DemoItem = {
+  title: string;
+  tag: string;
+  href: string;
+  videoSrc?: string;
+  posterSrc?: string;
+};
+
+function DemoCard({ item, reduceMotion }: { item: DemoItem; reduceMotion: boolean }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoOk, setVideoOk] = useState(true);
+
+  const canUseVideo = !!item.videoSrc && videoOk;
+
+  return (
+    <motion.a
+      href={item.href}
+      target="_blank"
+      rel="noreferrer"
+      className="group relative block overflow-hidden"
+      style={{
+        borderRadius: 18,
+        border: "1px solid var(--border)",
+        background: "rgba(255,255,255,0.02)",
+      }}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={reduceMotion ? undefined : { y: -6 }}
+      onMouseEnter={() => {
+        if (reduceMotion) return;
+        if (!videoRef.current) return;
+        videoRef.current.play().catch(() => {
+          // ignore
+        });
+      }}
+      onMouseLeave={() => {
+        if (reduceMotion) return;
+        if (!videoRef.current) return;
+        videoRef.current.pause();
+      }}
+    >
+      <div className="absolute inset-0 pointer-events-none" style={{ opacity: 0, transition: "opacity 400ms ease" }} />
+      <div className="relative aspect-[16/9] w-full">
+        {canUseVideo ? (
+          <video
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover"
+            src={item.videoSrc}
+            poster={item.posterSrc}
+            crossOrigin="anonymous"
+            muted
+            playsInline
+            loop
+            autoPlay={!reduceMotion}
+            preload="metadata"
+            onError={() => setVideoOk(false)}
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 70% 30%, rgba(184,115,51,0.10) 0%, transparent 55%), radial-gradient(circle at 20% 80%, rgba(240,236,230,0.04) 0%, transparent 60%)",
+            }}
+          />
+        )}
+
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: "linear-gradient(to bottom, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.55) 100%)",
+          }}
+        />
+
+        <div className="absolute left-5 top-5">
+          <span
+            className="inline-flex items-center px-3 py-1 rounded text-[10px] uppercase tracking-[0.22em]"
+            style={{
+              background: "rgba(0,0,0,0.35)",
+              border: "1px solid rgba(255,255,255,0.10)",
+              color: "var(--fg-secondary)",
+            }}
+          >
+            {item.tag}
+          </span>
+        </div>
+
+        <div className="absolute left-5 right-5 bottom-5">
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
+                {item.title}
+              </p>
+              <p className="text-[11px] mt-1" style={{ color: "var(--fg-muted)" }}>
+                Cliquer pour ouvrir
+              </p>
+            </div>
+            <div
+              className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
+              style={{
+                background: "rgba(184,115,51,0.14)",
+                border: "1px solid rgba(184,115,51,0.30)",
+                color: "var(--accent)",
+                transition: "transform 400ms cubic-bezier(0.16,1,0.3,1)",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8h9M9 4l3.5 4L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-5" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-[10px] uppercase tracking-[0.22em]" style={{ color: "var(--fg-muted)" }}>
+            Live preview
+          </p>
+          <p className="text-[10px] uppercase tracking-[0.22em]" style={{ color: "var(--accent)" }}>
+            Open
+          </p>
+        </div>
+      </div>
+    </motion.a>
+  );
+}
+
+function DemoGallery({ reduceMotion }: { reduceMotion: boolean }) {
+  const demos: DemoItem[] = [
+    {
+      title: "Marketplace — Multi-vendeurs",
+      tag: "Market",
+      href: "https://example.com",
+      videoSrc: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    },
+    {
+      title: "Boutique SaaS — Template premium",
+      tag: "SaaS",
+      href: "https://example.com",
+      videoSrc: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+    },
+    {
+      title: "E-commerce sur-mesure — Brand",
+      tag: "Custom",
+      href: "https://example.com",
+      videoSrc: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+    },
+    {
+      title: "Boutique — Mode / Lifestyle",
+      tag: "Store",
+      href: "https://example.com",
+      videoSrc: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+    },
+  ];
+
+  return (
+    <div className="grid lg:grid-cols-2 gap-6">
+      {demos.map((item) => (
+        <DemoCard key={`${item.tag}-${item.title}`} item={item} reduceMotion={reduceMotion} />
+      ))}
+    </div>
+  );
+}
+
+export default function DemoPage() {
+  const reduceMotion = useReducedMotion();
+  const [origin, setOrigin] = useState<Origin | null>(null);
+
+  useEffect(() => {
+    setOrigin(getOrigin());
+  }, []);
+
+  const viewport = useMemo(() => {
+    if (typeof window === "undefined") return { w: 1200, h: 800 };
+    return { w: window.innerWidth, h: window.innerHeight };
+  }, []);
+
+  const maxR = useMemo(() => {
+    const o = origin ?? { x: viewport.w / 2, y: viewport.h / 2, t: 0 };
+    const d1 = Math.hypot(o.x, o.y);
+    const d2 = Math.hypot(viewport.w - o.x, o.y);
+    const d3 = Math.hypot(o.x, viewport.h - o.y);
+    const d4 = Math.hypot(viewport.w - o.x, viewport.h - o.y);
+    return Math.max(d1, d2, d3, d4) + 40;
+  }, [origin, viewport.h, viewport.w]);
+
+  const o = origin ?? { x: viewport.w / 2, y: viewport.h / 2, t: 0 };
+
+  return (
+    <>
+      <Navbar />
+      <main className="noise min-h-screen" style={{ background: "var(--bg)" }}>
+        <div className="relative min-h-screen overflow-hidden">
+          <motion.div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: "var(--bg)",
+              clipPath: `circle(0px at ${o.x}px ${o.y}px)`,
+            }}
+            animate={
+              reduceMotion
+                ? { opacity: 0 }
+                : { clipPath: `circle(${maxR}px at ${o.x}px ${o.y}px)` }
+            }
+            transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+          />
+
+          <div className="relative z-10 pt-28 pb-20 px-6 md:px-12">
+            <div className="max-w-[1200px] mx-auto">
+              <div className="mb-10">
+                <p className="text-[10px] uppercase tracking-[0.28em]" style={{ color: "var(--fg-muted)" }}>
+                  Demo immersive
+                </p>
+                <h1
+                  className="font-display text-[clamp(2.6rem,6vw,5.5rem)] font-extrabold leading-[0.95] tracking-[-0.04em]"
+                  style={{ color: "var(--fg)" }}
+                >
+                  Démo live.
+                  <span style={{ color: "var(--accent)" }}> Sites réels.</span>
+                </h1>
+              </div>
+
+              <div className="mb-10 max-w-2xl">
+                <p className="text-base sm:text-lg" style={{ color: "var(--fg-secondary)", lineHeight: 1.9 }}>
+                  Clique sur une preview pour ouvrir le site correspondant. Tu peux y mettre des vidéos de présentation
+                  (ou des captures animées) qui montrent la marketplace et les boutiques déjà réalisées.
+                </p>
+              </div>
+
+              <DemoGallery reduceMotion={!!reduceMotion} />
+            </div>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
+// END OF FILE: app/demo/page.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/globals.css
+
+@import "tailwindcss";
+
+/* ===== DESIGN SYSTEM — EshopNova ===== */
+
+:root {
+  --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
+  --font-display: var(--font-syne), 'Syne', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+
+  /* Dark-first premium palette */
+  --bg: #0b0b0b;
+  --bg-alt: #121212;
+  --bg-elevated: #171717;
+  --bg-card: #1b1b1b;
+  --fg: #f0ece6;
+  --fg-secondary: #b1a8a0;
+  --fg-muted: #6b625a;
+  --accent: #b87333;
+  --accent-2: #b87333;
+  --accent-glow: rgba(184, 115, 51, 0.35);
+  --accent-glow-2: rgba(184, 115, 51, 0.22);
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --gradient-hero: none;
+}
+
+/* Light mode override */
+.light {
+  --bg: #f7f5f2;
+  --bg-alt: #eeebe6;
+  --bg-elevated: #ffffff;
+  --bg-card: #f0ede8;
+  --fg: #120e0a;
+  --fg-secondary: #4a4038;
+  --fg-muted: #9a9088;
+  --accent: #8a4f23;
+  --border: rgba(0, 0, 0, 0.07);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --gradient-hero: none;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  line-height: 1.6;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+/* ===== MARQUEE ===== */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee { display: flex; overflow: hidden; white-space: nowrap; }
+.marquee-inner { display: flex; animation: marquee 30s linear infinite; }
+
+/* ===== NOISE OVERLAY ===== */
+.noise::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* ===== GLOW UTILITIES ===== */
+.glow-accent { box-shadow: 0 0 60px var(--accent-glow), 0 0 120px var(--accent-glow); }
+.glow-text { text-shadow: 0 0 40px var(--accent-glow); }
+.gradient-text {
+  color: var(--fg);
+}
+.gradient-text-accent {
+  color: var(--accent);
+}
+
+/* ===== DISPLAY FONT ===== */
+.font-display { font-family: var(--font-display); }
+
+/* ===== GLASS CARD ===== */
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+}
+.glass:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--border-strong);
+}
+
+/* ===== GRID LINES ===== */
+.grid-lines {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+/* ===== ANIMATED GRADIENT BG ===== */
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.animated-gradient {
+  background: var(--bg);
+}
+
+/* ===== MAGNETIC BUTTON ===== */
+.btn-magnetic {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn-magnetic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.btn-magnetic:hover::before { opacity: 1; }
+.btn-magnetic:hover { transform: scale(1.03); }
+
+/* ===== COUNTER ANIMATION ===== */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== CURSOR ===== */
+.cursor-none { cursor: none; }
+
+/* ===== SECTION DIVIDER ===== */
+.divider {
+  height: 1px;
+  background: var(--border);
+  width: 100%;
+}
+
+/* ===== SPATIAL EXPERIENCE STYLES ===== */
+
+/* Stroke text for marquee */
+.stroke-text {
+  -webkit-text-stroke: 2px var(--accent);
+  -webkit-text-fill-color: transparent;
+  text-stroke: 2px var(--accent);
+}
+
+/* Spatial canvas container */
+.spatial-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Progress bar for spatial navigation */
+.progress-indicator {
+  position: fixed;
+  left: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Act indicator dots */
+.act-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 0.3s ease;
+}
+
+.act-dot.active {
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* Floating HTML elements in 3D space */
+.spatial-html {
+  font-family: var(--font-sans);
+  color: var(--fg);
+}
+
+/* Shimmer animation for loading states */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-glow) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Portal glow effect */
+@keyframes portalPulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+.portal-glow {
+  animation: portalPulse 3s ease-in-out infinite;
+}
+
+/* Spatial transition flash */
+.transition-flash {
+  position: fixed;
+  inset: 0;
+  background: var(--accent);
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* Hide default scrollbar for spatial experience */
+.spatial-experience::-webkit-scrollbar {
+  display: none;
+}
+
+.spatial-experience {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+// END OF FILE: app/globals.css
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/innovation/page.tsx
+
+"use client";
+
+import React from "react";
+import dynamic from "next/dynamic";
+import Navbar from "@/components/layout/Navbar";
+import InnovationSection from "@/components/sections/InnovationSection";
+import Footer from "@/components/layout/Footer";
+
+const CursorGlow = dynamic(() => import("@/components/ui/CursorGlow"), { ssr: false });
+
+export default function InnovationPage() {
+  return (
+    <>
+      <CursorGlow />
+      <Navbar />
+      <main className="noise" style={{ background: "var(--bg)" }}>
+        <InnovationSection />
+      </main>
+      <Footer />
+    </>
+  );
+}
+// END OF FILE: app/innovation/page.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/layout.tsx
+
+import type { Metadata } from "next";
+import { Geist, Geist_Mono, Syne, Inter } from "next/font/google";
+import "./globals.css";
+import { Providers } from "./providers";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["100", "200", "300", "400", "500"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "EshopNova — The Future of Online Commerce",
+  description:
+    "EshopNova revolutionizes e-commerce with an innovative marketplace, turnkey SaaS stores and custom-built sites — all within a connected B2B ecosystem. By NeureNova.",
+  keywords: [
+    "EshopNova",
+    "NeureNova",
+    "marketplace",
+    "e-commerce",
+    "SaaS",
+    "B2B",
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="fr" className="dark" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${inter.variable} antialiased`}
+      >
+        <Providers>
+          {children}
+        </Providers>
+      </body>
+    </html>
+  );
+}
+// END OF FILE: app/layout.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/page.tsx
+
+"use client";
+
+import React, { useRef, useEffect, useState, Suspense } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { ScrollControls, useScroll, Html, Float, Text } from "@react-three/drei";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import anime from "animejs";
+import * as THREE from "three";
+import dynamic from "next/dynamic";
+import { motion, AnimatePresence } from "framer-motion";
+
+// Dynamic imports for heavy components
+const WaveTerrain = dynamic(() => import("@/components/three/WaveTerrain"), { ssr: false });
+const FloatingGridLines = dynamic(
+  () => import("@/components/three/WaveTerrain").then((mod) => ({ default: mod.FloatingGridLines })),
+  { ssr: false }
+);
+const AmbientParticles = dynamic(
+  () => import("@/components/three/WaveTerrain").then((mod) => ({ default: mod.AmbientParticles })),
+  { ssr: false }
+);
+const CursorGlow = dynamic(() => import("@/components/ui/CursorGlow"), { ssr: false });
+const LoadingScreen = dynamic(() => import("@/components/ui/LoadingScreen"), { ssr: false });
+
+// Register GSAP plugins
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  SPATIAL NAVIGATION — Camera Rig
+//  Controls camera position/rotation based on scroll progress through 4 Acts
+// ═══════════════════════════════════════════════════════════════════════════════
+
+interface CameraRigProps {
+  onScrollProgress: (progress: number) => void;
+}
+
+function CameraRig({ onScrollProgress }: CameraRigProps) {
+  const scroll = useScroll();
+  const { camera } = useThree();
+  const prevProgress = useRef(0);
+
+  // Camera journey waypoints (Z positions for each Act)
+  const waypoints = {
+    act1: { z: 0, y: 0, rotX: 0 },           // Hero - L'Océan Filiforme
+    act2: { z: -25, y: -2, rotX: -0.1 },     // Plongée & Couloir Spatial
+    act3: { z: -45, y: -1, rotX: 0 },        // Portail de Distorsion
+    act4: { z: -55, y: 0, rotX: 0 },         // Galerie Cylindrique
+  };
+
+  useFrame(() => {
+    const progress = scroll.offset;
+    
+    // Emit progress for UI updates
+    if (Math.abs(progress - prevProgress.current) > 0.001) {
+      onScrollProgress(progress);
+      prevProgress.current = progress;
+    }
+
+    // Calculate camera position based on progress
+    let targetZ = 0;
+    let targetY = 0;
+    let targetRotX = 0;
+
+    if (progress < 0.25) {
+      // Act 1 → Act 2 transition (0-25%)
+      const localProgress = progress / 0.25;
+      targetZ = THREE.MathUtils.lerp(waypoints.act1.z, waypoints.act2.z, localProgress);
+      targetY = THREE.MathUtils.lerp(waypoints.act1.y, waypoints.act2.y, localProgress);
+      targetRotX = THREE.MathUtils.lerp(waypoints.act1.rotX, waypoints.act2.rotX, localProgress);
+    } else if (progress < 0.5) {
+      // Act 2 → Act 3 transition (25-50%)
+      const localProgress = (progress - 0.25) / 0.25;
+      targetZ = THREE.MathUtils.lerp(waypoints.act2.z, waypoints.act3.z, localProgress);
+      targetY = THREE.MathUtils.lerp(waypoints.act2.y, waypoints.act3.y, localProgress);
+      targetRotX = THREE.MathUtils.lerp(waypoints.act2.rotX, waypoints.act3.rotX, localProgress);
+    } else if (progress < 0.75) {
+      // Act 3 → Act 4 transition (50-75%)
+      const localProgress = (progress - 0.5) / 0.25;
+      targetZ = THREE.MathUtils.lerp(waypoints.act3.z, waypoints.act4.z, localProgress);
+      targetY = THREE.MathUtils.lerp(waypoints.act3.y, waypoints.act4.y, localProgress);
+      targetRotX = THREE.MathUtils.lerp(waypoints.act3.rotX, waypoints.act4.rotX, localProgress);
+    } else {
+      // Act 4 - Final scene (75-100%)
+      targetZ = waypoints.act4.z;
+      targetY = waypoints.act4.y;
+      targetRotX = waypoints.act4.rotX;
+    }
+
+    // Smooth camera movement with lerp
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.05);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.05);
+    camera.rotation.x = THREE.MathUtils.lerp(camera.rotation.x, targetRotX, 0.05);
+    
+    // Subtle sway based on time for organic feel
+    const time = Date.now() * 0.001;
+    camera.position.x = Math.sin(time * 0.3) * 0.1;
+    camera.rotation.z = Math.sin(time * 0.2) * 0.005;
+  });
+
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  ACT 1 — L'Océan Filiforme (Z = 0 to -10)
+//  Wave terrain with floating particles and grid lines
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function Act1Scene({ scrollProgress }: { scrollProgress: number }) {
+  return (
+    <group position={[0, 0, 0]}>
+      <Suspense fallback={null}>
+        <WaveTerrain scrollProgress={scrollProgress} />
+        <FloatingGridLines scrollProgress={scrollProgress} count={30} />
+        <AmbientParticles scrollProgress={scrollProgress} count={400} />
+      </Suspense>
+      
+      {/* Ambient lighting for Act 1 */}
+      <ambientLight intensity={0.15} color="#f0ece6" />
+      <pointLight position={[10, 10, 10]} intensity={0.3} color="#b87333" />
+      <pointLight position={[-10, -5, -10]} intensity={0.15} color="#b87333" />
+    </group>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  ACT 2 — Le Couloir Spatial (Z = -10 to -40)
+//  Spatial corridor with HTML content embedded in 3D space
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function Act2Scene({ scrollProgress }: { scrollProgress: number }) {
+  const groupRef = useRef<THREE.Group>(null!);
+  const opacity = scrollProgress > 0.1 && scrollProgress < 0.5 ? 1 : 0;
+
+  return (
+    <group ref={groupRef} position={[0, 0, -20]}>
+      {/* Spatial Grid Corridor Walls */}
+      <GridCorridor opacity={opacity} />
+      
+      {/* Embedded HTML Content - About Section */}
+      <Html
+        transform
+        distanceFactor={10}
+        position={[-8, 2, -5]}
+        rotation={[0, 0.3, 0]}
+        style={{ opacity: scrollProgress > 0.15 ? 1 : 0, transition: "opacity 0.5s" }}
+      >
+        <div className="w-[400px] text-left pointer-events-none">
+          <h2 className="text-4xl font-bold text-[#f0ece6] mb-4 font-display">
+            ABOUT <span className="text-[#b87333]">ESHOPNOVA</span>
+          </h2>
+          <p className="text-lg text-[#b1a8a0] leading-relaxed">
+            La plateforme B2B nouvelle génération qui transforme votre commerce en expérience digitale immersive.
+          </p>
+        </div>
+      </Html>
+
+      {/* Stats embedded in 3D space */}
+      <Html
+        transform
+        distanceFactor={8}
+        position={[7, 0, -10]}
+        rotation={[0, -0.25, 0]}
+        style={{ opacity: scrollProgress > 0.2 ? 1 : 0, transition: "opacity 0.5s" }}
+      >
+        <div className="flex flex-col gap-6 pointer-events-none">
+          <StatCard value="500+" label="Boutiques actives" delay={0} />
+          <StatCard value="99.9%" label="Uptime garanti" delay={100} />
+          <StatCard value="<3s" label="Mise en ligne" delay={200} />
+        </div>
+      </Html>
+    </group>
+  );
+}
+
+function StatCard({ value, label, delay }: { value: string; label: string; delay: number }) {
+  return (
+    <div 
+      className="glass px-6 py-4 rounded-lg border border-[rgba(255,255,255,0.1)]"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <div className="text-3xl font-bold text-[#b87333] font-display">{value}</div>
+      <div className="text-sm text-[#b1a8a0]">{label}</div>
+    </div>
+  );
+}
+
+function GridCorridor({ opacity }: { opacity: number }) {
+  const groupRef = useRef<THREE.Group>(null!);
+  
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    const t = state.clock.elapsedTime;
+    
+    // Pulsing grid effect
+    groupRef.current.children.forEach((child, i) => {
+      const mesh = child as THREE.LineSegments;
+      if (mesh.material) {
+        (mesh.material as THREE.LineBasicMaterial).opacity = 
+          opacity * (0.15 + Math.sin(t * 2 + i * 0.5) * 0.05);
+      }
+    });
+  });
+
+  const gridLines = React.useMemo(() => {
+    const lines: JSX.Element[] = [];
+    const spacing = 3;
+    const count = 20;
+    
+    // Vertical lines on both sides
+    for (let i = 0; i < count; i++) {
+      const z = -i * spacing;
+      // Left wall
+      lines.push(
+        <lineSegments key={`left-${i}`} position={[-12, 0, z]}>
+          <edgesGeometry args={[new THREE.PlaneGeometry(0.1, 8)]} />
+          <lineBasicMaterial color="#b87333" transparent opacity={0.15} />
+        </lineSegments>
+      );
+      // Right wall
+      lines.push(
+        <lineSegments key={`right-${i}`} position={[12, 0, z]}>
+          <edgesGeometry args={[new THREE.PlaneGeometry(0.1, 8)]} />
+          <lineBasicMaterial color="#b87333" transparent opacity={0.15} />
+        </lineSegments>
+      );
+    }
+    
+    return lines;
+  }, []);
+
+  return <group ref={groupRef}>{gridLines}</group>;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  ACT 3 — Le Portail de Distorsion (Z = -40 to -50)
+//  Massive archway with 3D text
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function Act3Scene({ scrollProgress }: { scrollProgress: number }) {
+  const groupRef = useRef<THREE.Group>(null!);
+  const isVisible = scrollProgress > 0.35 && scrollProgress < 0.75;
+  
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    const t = state.clock.elapsedTime;
+    
+    // Portal pulsing effect
+    groupRef.current.rotation.z = Math.sin(t * 0.5) * 0.02;
+  });
+
+  return (
+    <group ref={groupRef} position={[0, 0, -45]}>
+      {/* Portal Arch */}
+      <mesh position={[0, 0, 0]} rotation={[0, 0, 0]}>
+        <torusGeometry args={[8, 0.3, 16, 100]} />
+        <meshBasicMaterial 
+          color="#b87333" 
+          transparent 
+          opacity={isVisible ? 0.6 : 0}
+          wireframe
+        />
+      </mesh>
+      
+      {/* Inner glow ring */}
+      <mesh position={[0, 0, 0.5]}>
+        <torusGeometry args={[7, 0.1, 8, 60]} />
+        <meshBasicMaterial 
+          color="#f0ece6" 
+          transparent 
+          opacity={isVisible ? 0.3 : 0}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+
+      {/* 3D Text "INNOVATION" */}
+      <Float speed={2} rotationIntensity={0.1} floatIntensity={0.3}>
+        <Text
+          position={[0, 0, 2]}
+          fontSize={2}
+          color="#b87333"
+          anchorX="center"
+          anchorY="middle"
+          font="/fonts/Syne-Bold.ttf"
+          letterSpacing={0.1}
+        >
+          INNOVATION
+          <meshBasicMaterial 
+            color="#b87333" 
+            transparent 
+            opacity={isVisible ? 0.9 : 0}
+            blending={THREE.AdditiveBlending}
+          />
+        </Text>
+      </Float>
+    </group>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  ACT 4 — La Galerie Cylindrique (Z = -50 to -60)
+//  Final scene with rotating project cards
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function Act4Scene({ scrollProgress }: { scrollProgress: number }) {
+  const groupRef = useRef<THREE.Group>(null!);
+  const isActive = scrollProgress > 0.7;
+  
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    const t = state.clock.elapsedTime;
+    
+    // Rotate carousel based on scroll in Act 4
+    if (isActive) {
+      const rotationProgress = (scrollProgress - 0.7) / 0.3;
+      groupRef.current.rotation.y = rotationProgress * Math.PI * 2 + t * 0.1;
+    }
+  });
+
+  const cards = [
+    { title: "API Commerce", color: "#b87333" },
+    { title: "Marketplace", color: "#b87333" },
+    { title: "Analytics", color: "#b87333" },
+    { title: "Integration", color: "#b87333" },
+    { title: "Paiements", color: "#b87333" },
+  ];
+
+  return (
+    <group ref={groupRef} position={[0, 0, -55]}>
+      {/* Background cylindrical typography */}
+      <Text
+        position={[0, 0, -15]}
+        fontSize={6}
+        color="#1a1a1a"
+        anchorX="center"
+        anchorY="middle"
+        maxWidth={50}
+      >
+        DEMO WORLD ESHOPNOVA
+      </Text>
+
+      {/* Floating project cards in carousel */}
+      {cards.map((card, i) => {
+        const angle = (i / cards.length) * Math.PI * 2;
+        const radius = 8;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        
+        return (
+          <group key={i} position={[x, 0, z]} rotation={[0, -angle + Math.PI / 2, 0]}>
+            <mesh>
+              <planeGeometry args={[4, 3]} />
+              <meshBasicMaterial 
+                color="#171717" 
+                transparent 
+                opacity={isActive ? 0.9 : 0}
+              />
+            </mesh>
+            <Text
+              position={[0, 0, 0.1]}
+              fontSize={0.3}
+              color={card.color}
+              anchorX="center"
+              anchorY="middle"
+            >
+              {card.title}
+            </Text>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  SCENE COMPOSITION — Combines all Acts
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function Scene({ onScrollProgress }: { onScrollProgress: (p: number) => void }) {
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  const handleProgress = (p: number) => {
+    setScrollProgress(p);
+    onScrollProgress(p);
+  };
+
+  return (
+    <>
+      <CameraRig onScrollProgress={handleProgress} />
+      
+      {/* Global fog for depth */}
+      <fog attach="fog" args={["#0b0b0b", 30, 80]} />
+      
+      {/* Scene Acts */}
+      <Act1Scene scrollProgress={scrollProgress} />
+      <Act2Scene scrollProgress={scrollProgress} />
+      <Act3Scene scrollProgress={scrollProgress} />
+      <Act4Scene scrollProgress={scrollProgress} />
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  MARQUEE OVERLAY — Infinite scrolling banner (DOM)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function MarqueeOverlay({ visible }: { visible: boolean }) {
+  const marqueeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!marqueeRef.current || !visible) return;
+
+    // Anime.js powered infinite marquee
+    const marqueeItems = marqueeRef.current.querySelectorAll(".marquee-item");
+    
+    anime({
+      targets: marqueeItems,
+      translateX: [0, -1920],
+      duration: 20000,
+      easing: "linear",
+      loop: true,
+    });
+  }, [visible]);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -50 }}
+          transition={{ duration: 0.8 }}
+          className="fixed bottom-0 left-0 right-0 z-20 overflow-hidden py-6 pointer-events-none"
+        >
+          <div ref={marqueeRef} className="flex whitespace-nowrap">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="marquee-item flex items-center gap-8 pr-8">
+                <span className="text-6xl md:text-8xl font-display font-bold text-transparent stroke-text">
+                  ESHOPNOVA
+                </span>
+                <span className="text-[#b87333] text-4xl">•</span>
+                <span className="text-6xl md:text-8xl font-display font-bold text-[#f0ece6] opacity-20">
+                  COMMERCE B2B
+                </span>
+                <span className="text-[#b87333] text-4xl">•</span>
+                <span className="text-6xl md:text-8xl font-display font-bold text-transparent stroke-text">
+                  MARKETPLACE
+                </span>
+                <span className="text-[#b87333] text-4xl">•</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  NAVBAR (Spatial Version)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function SpatialNavbar({ scrollProgress }: { scrollProgress: number }) {
+  const currentAct = scrollProgress < 0.25 ? 1 : scrollProgress < 0.5 ? 2 : scrollProgress < 0.75 ? 3 : 4;
+
+  return (
+    <motion.nav
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.5 }}
+      className="fixed top-0 left-0 right-0 z-50 px-8 py-6 flex justify-between items-center"
+    >
+      <div className="text-[#f0ece6] font-display text-2xl font-bold tracking-wider">
+        ESHOP<span className="text-[#b87333]">NOVA</span>
+      </div>
+      
+      {/* Progress indicator */}
+      <div className="flex items-center gap-4">
+        <div className="flex gap-2">
+          {[1, 2, 3, 4].map((act) => (
+            <div
+              key={act}
+              className={`w-8 h-1 rounded-full transition-all duration-300 ${
+                act <= currentAct ? "bg-[#b87333]" : "bg-[#333]"
+              }`}
+            />
+          ))}
+        </div>
+        <span className="text-[#b1a8a0] text-sm font-mono">
+          ACT {currentAct}/4
+        </span>
+      </div>
+
+      <div className="flex gap-6 text-[#b1a8a0]">
+        <a href="/services" className="hover:text-[#b87333] transition-colors">Services</a>
+        <a href="/demo" className="hover:text-[#b87333] transition-colors">Demo</a>
+        <a href="/contact" className="hover:text-[#b87333] transition-colors">Contact</a>
+      </div>
+    </motion.nav>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  SCROLL INDICATOR
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function ScrollIndicator({ visible }: { visible: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed bottom-32 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2"
+        >
+          <span className="text-[#b1a8a0] text-sm tracking-widest">SCROLL TO EXPLORE</span>
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+            className="w-6 h-10 rounded-full border-2 border-[#b87333] flex items-start justify-center p-2"
+          >
+            <div className="w-1.5 h-3 rounded-full bg-[#b87333]" />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  MAIN PAGE COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════════
+
+export default function Home() {
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate loading complete
+    const timer = setTimeout(() => setIsLoading(false), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <>
+      <LoadingScreen />
+      <CursorGlow />
+      
+      {/* DOM Overlays */}
+      <SpatialNavbar scrollProgress={scrollProgress} />
+      <MarqueeOverlay visible={scrollProgress < 0.15} />
+      <ScrollIndicator visible={scrollProgress < 0.05 && !isLoading} />
+
+      {/* Full-screen WebGL Canvas */}
+      <div className="fixed inset-0 z-0">
+        <Canvas
+          camera={{ position: [0, 0, 0], fov: 75, near: 0.1, far: 200 }}
+          gl={{ 
+            antialias: true, 
+            alpha: false,
+            powerPreference: "high-performance",
+          }}
+          dpr={[1, 2]}
+          style={{ background: "#0b0b0b" }}
+        >
+          <color attach="background" args={["#0b0b0b"]} />
+          
+          {/* ScrollControls wraps the scene for scroll-based navigation */}
+          <ScrollControls pages={4} damping={0.25}>
+            <Scene onScrollProgress={setScrollProgress} />
+          </ScrollControls>
+        </Canvas>
+      </div>
+
+      {/* Noise overlay */}
+      <div className="noise pointer-events-none" />
+      
+      {/* Gradient overlays for depth */}
+      <div 
+        className="fixed inset-0 z-10 pointer-events-none"
+        style={{
+          background: `
+            radial-gradient(ellipse 80% 40% at 50% 0%, rgba(184,115,51,0.06) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 30% at 50% 100%, rgba(11,11,11,0.9) 0%, transparent 80%)
+          `,
+        }}
+      />
+    </>
+  );
+}
+// END OF FILE: app/page.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/providers.tsx
+
+"use client";
+
+import React from "react";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { LocaleProvider } from "@/contexts/LocaleContext";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <ThemeProvider>
+      <LocaleProvider>{children}</LocaleProvider>
+    </ThemeProvider>
+  );
+}
+// END OF FILE: app/providers.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/app/services/page.tsx
+
+"use client";
+
+import React from "react";
+import dynamic from "next/dynamic";
+import Navbar from "@/components/layout/Navbar";
+import ServicesSection from "@/components/sections/ServicesSection";
+import Footer from "@/components/layout/Footer";
+
+const CursorGlow = dynamic(() => import("@/components/ui/CursorGlow"), { ssr: false });
+
+export default function ServicesPage() {
+  return (
+    <>
+      <CursorGlow />
+      <Navbar />
+      <main className="noise" style={{ background: "var(--bg)" }}>
+        <ServicesSection />
+      </main>
+      <Footer />
+    </>
+  );
+}
+// END OF FILE: app/services/page.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/layout/Footer.tsx
+
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
+import { useLocale } from "@/contexts/LocaleContext";
+import { LineReveal } from "@/components/ui/Animations";
+
+const socials = [
+  { label: "X (Twitter)", href: "#" },
+  { label: "LinkedIn", href: "#" },
+  { label: "GitHub", href: "#" },
+  { label: "Instagram", href: "#" },
+];
+
+export default function Footer() {
+  const { t } = useLocale();
+
+  return (
+    <footer
+      className="pt-20 pb-10 relative overflow-hidden"
+      style={{ background: "var(--bg-alt)", borderTop: "1px solid var(--border)" }}
+    >
+      {/* Big watermark text */}
+      <div
+        className="absolute bottom-0 left-0 right-0 pointer-events-none select-none overflow-hidden"
+        style={{ opacity: 0.025 }}
+      >
+        <p
+          className="font-display font-extrabold uppercase whitespace-nowrap"
+          style={{
+            color: "var(--fg)",
+            fontSize: "clamp(5rem,15vw,14rem)",
+            lineHeight: 0.85,
+            letterSpacing: "-0.04em",
+          }}
+        >
+          EshopNova
+        </p>
+      </div>
+
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative">
+        {/* Top section: brand + columns */}
+        <div className="grid md:grid-cols-12 gap-12 mb-16">
+          {/* Brand */}
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3 mb-5">
+              <div
+                className="w-7 h-7 rounded flex items-center justify-center"
+                style={{ background: "rgba(108,99,255,0.15)", border: "1px solid rgba(108,99,255,0.3)" }}
+              >
+                <div className="w-2.5 h-2.5 rounded-sm" style={{ background: "var(--accent)" }} />
+              </div>
+              <p
+                className="font-display text-xl font-bold tracking-[-0.02em] uppercase"
+                style={{ color: "var(--fg)" }}
+              >
+                EshopNova
+              </p>
+            </div>
+            <p
+              className="text-sm leading-[1.85] max-w-xs mb-8"
+              style={{ color: "var(--fg-muted)" }}
+            >
+              {t.footer.description}
+            </p>
+            {/* Socials */}
+            <div className="flex gap-4">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  className="w-9 h-9 flex items-center justify-center text-xs transition-all duration-300"
+                  style={{
+                    border: "1px solid var(--border)",
+                    color: "var(--fg-muted)",
+                  }}
+                  title={s.label}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = "var(--fg)";
+                    e.currentTarget.style.borderColor = "var(--border-strong)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = "var(--fg-muted)";
+                    e.currentTarget.style.borderColor = "var(--border)";
+                  }}
+                >
+                  {s.label[0]}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Link columns */}
+          <div className="md:col-span-7 grid grid-cols-3 gap-8">
+            {/* Product */}
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.22em] mb-5" style={{ color: "var(--fg-muted)" }}>
+                {t.footer.product}
+              </p>
+              <div className="space-y-2.5">
+                {["Marketplace", "SaaS", "Custom", "API"].map((item) => (
+                  <a
+                    key={item}
+                    href="#"
+                    className="block text-sm transition-all duration-300 hover:translate-x-1"
+                    style={{ color: "var(--fg-secondary)" }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent)")}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = "var(--fg-secondary)")}
+                  >
+                    {item}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Company */}
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.22em] mb-5" style={{ color: "var(--fg-muted)" }}>
+                {t.footer.company}
+              </p>
+              <div className="space-y-2.5">
+                {["NeureNova", "Blog", "Careers"].map((item) => (
+                  <a
+                    key={item}
+                    href="#"
+                    className="block text-sm transition-all duration-300 hover:translate-x-1"
+                    style={{ color: "var(--fg-secondary)" }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent)")}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = "var(--fg-secondary)")}
+                  >
+                    {item}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Legal */}
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.22em] mb-5" style={{ color: "var(--fg-muted)" }}>
+                {t.footer.legal}
+              </p>
+              <div className="space-y-2.5">
+                {[t.footer.privacy, t.footer.terms].map((item) => (
+                  <a
+                    key={item}
+                    href="#"
+                    className="block text-sm transition-all duration-300 hover:translate-x-1"
+                    style={{ color: "var(--fg-secondary)" }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent)")}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = "var(--fg-secondary)")}
+                  >
+                    {item}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <LineReveal />
+
+        {/* Bottom bar */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-[11px]" style={{ color: "var(--fg-muted)" }}>
+            © {new Date().getFullYear()} EshopNova — A NeureNova Company. {t.footer.rights}
+          </p>
+          <p className="text-[11px] tracking-[0.1em] uppercase" style={{ color: "var(--fg-muted)" }}>
+            Crafted with obsession █
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+// END OF FILE: components/layout/Footer.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/layout/Navbar.tsx
+
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useLocale } from "@/contexts/LocaleContext";
+import { locales, localeNames, Locale } from "@/lib/i18n";
+
+const navItems = [
+  { key: "home", href: "/" },
+  { key: "services", href: "/services" },
+  { key: "innovation", href: "/innovation" },
+  { key: "contact", href: "/contact" },
+] as const;
+
+export default function Navbar() {
+  const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
+  const { locale, setLocale, t } = useLocale();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+  const langRef = useRef<HTMLDivElement>(null);
+  const [langOpen, setLangOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node))
+        setLangOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const cycleLang = () => {
+    const idx = locales.indexOf(locale);
+    setLocale(locales[(idx + 1) % locales.length]);
+  };
+
+  const openDemo = (e: React.MouseEvent) => {
+    try {
+      sessionStorage.setItem(
+        "eshopnova-demo-origin",
+        JSON.stringify({ x: e.clientX, y: e.clientY, t: Date.now() })
+      );
+    } catch {
+      // ignore
+    }
+    router.push("/#demo");
+  };
+
+  return (
+    <>
+      <motion.header
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled ? "py-3" : "py-5"
+        }`}
+        style={{
+          background: scrolled
+            ? "rgba(8,8,8,0.85)"
+            : "transparent",
+          backdropFilter: scrolled ? "blur(20px) saturate(180%)" : "none",
+          borderBottom: scrolled
+            ? "1px solid rgba(255,255,255,0.06)"
+            : "1px solid transparent",
+        }}
+      >
+        <div className="max-w-[1400px] mx-auto px-6 md:px-10 flex items-center justify-between">
+          {/* Logo */}
+          <a href="/" className="select-none flex items-center gap-3">
+            <div
+              className="w-7 h-7 rounded flex items-center justify-center"
+              style={{ background: "rgba(184,115,51,0.12)", border: "1px solid rgba(184,115,51,0.26)" }}
+            >
+              <div className="w-2.5 h-2.5 rounded-sm" style={{ background: "var(--accent)" }} />
+            </div>
+            <span
+              className="font-display text-[15px] tracking-[0.12em] uppercase font-bold"
+              style={{ color: "var(--fg)" }}
+            >
+              EshopNova
+            </span>
+          </a>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1">
+            {navItems.map((item) => (
+              <a
+                key={item.key}
+                href={item.href}
+                className="relative px-4 py-2 text-[12px] uppercase tracking-[0.15em] transition-colors duration-300 group"
+                style={{ color: "var(--fg-muted)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--fg)")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--fg-muted)")}
+              >
+                {t.nav[item.key as keyof typeof t.nav]}
+                <span
+                  className="absolute bottom-0 left-4 right-4 h-px scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                  style={{ background: "var(--accent)" }}
+                />
+              </a>
+            ))}
+          </nav>
+
+          {/* Right actions */}
+          <div className="flex items-center gap-3">
+            {/* Language */}
+            <button
+              onClick={cycleLang}
+              className="hidden md:flex items-center gap-1 text-[11px] uppercase tracking-[0.15em] transition-colors duration-300"
+              style={{ color: "var(--fg-muted)" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "var(--fg)")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "var(--fg-muted)")}
+            >
+              {locale.toUpperCase()}
+            </button>
+
+            {/* Theme toggle */}
+            <button
+              onClick={toggleTheme}
+              className="w-9 h-9 flex items-center justify-center transition-all duration-300"
+              style={{
+                color: "var(--fg-muted)",
+                border: "1px solid var(--border)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "var(--fg)";
+                e.currentTarget.style.borderColor = "var(--border-strong)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "var(--fg-muted)";
+                e.currentTarget.style.borderColor = "var(--border)";
+              }}
+              aria-label="Toggle theme"
+            >
+              {theme === "dark" ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                </svg>
+              ) : (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+                </svg>
+              )}
+            </button>
+
+            {/* Demo CTA */}
+            <button
+              type="button"
+              onClick={openDemo}
+              className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 text-[11px] uppercase tracking-[0.18em] font-medium transition-all duration-400"
+              style={{
+                background: "var(--accent)",
+                color: "#fff",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.85"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; }}
+            >
+              Démo
+            </button>
+
+            {/* Mobile hamburger */}
+            <button
+              className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Menu"
+            >
+              <motion.span
+                className="block h-px w-6"
+                style={{ background: "var(--fg)" }}
+                animate={mobileOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
+                transition={{ duration: 0.3 }}
+              />
+              <motion.span
+                className="block h-px w-6"
+                style={{ background: "var(--fg)" }}
+                animate={mobileOpen ? { opacity: 0, x: -8 } : { opacity: 1, x: 0 }}
+                transition={{ duration: 0.3 }}
+              />
+              <motion.span
+                className="block h-px w-6"
+                style={{ background: "var(--fg)" }}
+                animate={mobileOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
+                transition={{ duration: 0.3 }}
+              />
+            </button>
+          </div>
+        </div>
+      </motion.header>
+
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-40 flex flex-col justify-center items-center gap-8 md:hidden"
+            style={{ background: "rgba(8,8,8,0.97)" }}
+          >
+            {navItems.map((item, i) => (
+              <motion.a
+                key={item.key}
+                href={item.href}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08, duration: 0.5 }}
+                className="font-display text-4xl font-bold tracking-[-0.02em]"
+                style={{ color: "var(--fg)" }}
+                onClick={() => setMobileOpen(false)}
+              >
+                {t.nav[item.key as keyof typeof t.nav]}
+              </motion.a>
+            ))}
+
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: navItems.length * 0.08, duration: 0.5 }}
+              className="font-display text-4xl font-bold tracking-[-0.02em]"
+              style={{ color: "var(--accent)" }}
+              onClick={(e) => {
+                setMobileOpen(false);
+                openDemo(e);
+              }}
+            >
+              Démo
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+// END OF FILE: components/layout/Navbar.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/sections/AboutSection.tsx
+
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
+import { useLocale } from "@/contexts/LocaleContext";
+import { Reveal, RevealText, LineReveal, Counter, GlowBadge, StaggerContainer, StaggerItem } from "@/components/ui/Animations";
+
+export default function AboutSection() {
+  const { t } = useLocale();
+
+  const pillars = [
+    { num: "01", title: t.about.vision, text: t.about.visionText, accent: "var(--accent)" },
+    { num: "02", title: t.about.mission, text: t.about.missionText, accent: "var(--accent)" },
+    { num: "03", title: t.about.values, text: t.about.valuesText, accent: "var(--accent)" },
+  ];
+
+  const metrics = [
+    { value: 500, suffix: "+", label: "Boutiques" },
+    { value: 50, suffix: "+", label: "Pays actifs" },
+    { value: 99, suffix: ".9%", label: "Uptime" },
+    { value: 3, suffix: "s", label: "Déploiement" },
+  ];
+
+  return (
+    <section id="about" className="py-32 md:py-44 relative overflow-hidden" style={{ background: "var(--bg)" }}>
+      {/* Subtle grid background */}
+      <div className="absolute inset-0 grid-lines opacity-30 pointer-events-none" />
+
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative">
+        {/* Badge + line */}
+        <Reveal>
+          <GlowBadge>{t.about.badge}</GlowBadge>
+        </Reveal>
+
+        <div className="mt-6 mb-14">
+          <LineReveal color="var(--border)" />
+        </div>
+
+        {/* Two-column header */}
+        <div className="grid md:grid-cols-2 gap-12 md:gap-24 mb-24">
+          <RevealText delay={0.1}>
+            <h2
+              className="font-display text-[clamp(2.2rem,5vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em]"
+              style={{ color: "var(--fg)" }}
+            >
+              {t.about.title}
+              <span className="gradient-text-accent"> .</span>
+            </h2>
+          </RevealText>
+
+          <Reveal delay={0.25} y={20}>
+            <p
+              className="text-base sm:text-lg leading-[1.85] mt-2"
+              style={{ color: "var(--fg-secondary)" }}
+            >
+              {t.about.description}
+            </p>
+          </Reveal>
+        </div>
+
+        {/* Metrics row */}
+        <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-0 mb-24" stagger={0.08}>
+          {metrics.map((m, i) => (
+            <StaggerItem key={i}>
+              <div
+                className="py-8 px-6"
+                style={{
+                  borderTop: "1px solid var(--border)",
+                  borderLeft: i > 0 ? "1px solid var(--border)" : undefined,
+                }}
+              >
+                <p
+                  className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-bold mb-1 tracking-[-0.04em]"
+                  style={{ color: "var(--fg)" }}
+                >
+                  <Counter value={m.value} suffix={m.suffix} />
+                </p>
+                <p
+                  className="text-[11px] uppercase tracking-[0.2em]"
+                  style={{ color: "var(--fg-muted)" }}
+                >
+                  {m.label}
+                </p>
+              </div>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
+
+        {/* Pillars */}
+        <div className="space-y-0">
+          {pillars.map((pillar, i) => (
+            <React.Fragment key={i}>
+              <LineReveal delay={i * 0.08} />
+              <Reveal delay={0.1 + i * 0.1} y={15}>
+                <div className="grid md:grid-cols-12 gap-6 py-10 md:py-14 group">
+                  <div className="md:col-span-1">
+                    <span
+                      className="text-xs font-mono tracking-wider block"
+                      style={{ color: pillar.accent }}
+                    >
+                      {pillar.num}
+                    </span>
+                  </div>
+                  <div className="md:col-span-4">
+                    <h3
+                      className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] transition-colors duration-300 group-hover:text-[var(--accent)]"
+                      style={{ color: "var(--fg)" }}
+                    >
+                      {pillar.title}
+                    </h3>
+                  </div>
+                  <div className="md:col-span-7">
+                    <p
+                      className="leading-[1.85] max-w-xl"
+                      style={{ color: "var(--fg-secondary)" }}
+                    >
+                      {pillar.text}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            </React.Fragment>
+          ))}
+          <LineReveal />
+        </div>
+      </div>
+    </section>
+  );
+}
+// END OF FILE: components/sections/AboutSection.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/sections/CTASection.tsx
+
+"use client";
+
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useLocale } from "@/contexts/LocaleContext";
+import { RevealText, GlowBadge } from "@/components/ui/Animations";
+
+export default function CTASection() {
+  const { t } = useLocale();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.94, 1, 0.94]);
+
+  const marqueeItems = [
+    "Créez votre empire",
+    "E-Commerce",
+    "Marketplace",
+    "SaaS Boutiques",
+    "Réseau B2B",
+    "NeureNova",
+  ];
+
+  return (
+    <section
+      id="contact"
+      ref={ref}
+      className="py-32 md:py-44 relative overflow-hidden"
+      style={{ background: "var(--bg)" }}
+    >
+      {/* Background animated gradient */}
+      <div
+        className="absolute inset-0 animated-gradient pointer-events-none opacity-60"
+      />
+
+      {/* Radial accent */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 50% at 50% 45%, rgba(184,115,51,0.10) 0%, transparent 70%)",
+        }}
+      />
+
+      {/* Marquee */}
+      <div className="relative z-0 mb-16 marquee select-none" style={{ opacity: 0.04 }}>
+        <div className="marquee-inner">
+          {[...marqueeItems, ...marqueeItems].map((item, i) => (
+            <span
+              key={i}
+              className="font-display text-[clamp(3rem,8vw,9rem)] font-extrabold uppercase tracking-tight mx-8 whitespace-nowrap"
+              style={{ color: "var(--fg)" }}
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <motion.div
+        style={{ scale }}
+        className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12"
+      >
+        {/* Centered card */}
+        <div
+          className="relative max-w-4xl mx-auto p-12 sm:p-20 text-center glass"
+        >
+          {/* Corner accents */}
+          <div className="absolute top-0 left-0 w-8 h-px" style={{ background: "var(--accent)" }} />
+          <div className="absolute top-0 left-0 w-px h-8" style={{ background: "var(--accent)" }} />
+          <div className="absolute bottom-0 right-0 w-8 h-px" style={{ background: "var(--accent)" }} />
+          <div className="absolute bottom-0 right-0 w-px h-8" style={{ background: "var(--accent)" }} />
+
+          <div className="flex justify-center mb-8">
+            <GlowBadge>EshopNova 2026</GlowBadge>
+          </div>
+
+          <div className="mb-8">
+            <RevealText>
+              <h2
+                className="font-display text-[clamp(2.2rem,5vw,5rem)] font-extrabold leading-[1.0] tracking-[-0.04em]"
+                style={{ color: "var(--fg)" }}
+              >
+                {t.cta.title}
+              </h2>
+            </RevealText>
+          </div>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-12"
+            style={{ color: "var(--fg-secondary)" }}
+          >
+            {t.cta.subtitle}
+          </motion.p>
+
+          {/* CTA buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.45 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+          >
+            <a
+              href="#"
+              className="group relative inline-flex items-center justify-center gap-3 px-10 py-4 text-sm uppercase tracking-[0.18em] font-medium overflow-hidden"
+              style={{ background: "var(--accent)", color: "#fff" }}
+            >
+              <span className="relative z-10 flex items-center gap-3">
+                {t.cta.primary}
+                <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </a>
+
+            <a
+              href="#"
+              className="group inline-flex items-center gap-3 px-10 py-4 text-sm uppercase tracking-[0.18em] font-medium transition-all duration-500"
+              style={{
+                color: "var(--fg-secondary)",
+                border: "1px solid var(--border-strong)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "var(--fg)";
+                e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "var(--fg-secondary)";
+                e.currentTarget.style.borderColor = "var(--border-strong)";
+              }}
+            >
+              {t.cta.secondary}
+            </a>
+          </motion.div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+// END OF FILE: components/sections/CTASection.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/sections/DemoWorldSection.tsx
+
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+// Enregistrer le plugin
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+type Origin = { x: number; y: number; t: number };
+
+type DemoItem = {
+  title: string;
+  tag: string;
+  href: string;
+  videoSrc?: string;
+  posterSrc?: string;
+};
+
+function DemoTile({
+  item,
+  onOpen,
+  reduceMotion,
+  index,
+}: {
+  item: DemoItem;
+  onOpen: (o: Origin, item: DemoItem) => void;
+  reduceMotion: boolean;
+  index: number;
+}) {
+  const tileRef = useRef<HTMLButtonElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoOk, setVideoOk] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const canUseVideo = !!item.videoSrc && videoOk;
+
+  // Forcer le play de la vidéo au montage
+  useEffect(() => {
+    if (videoRef.current && canUseVideo) {
+      videoRef.current.play().catch(() => {});
+    }
+  }, [canUseVideo]);
+
+  // Animation au survol style wodniack
+  useEffect(() => {
+    if (reduceMotion || !tileRef.current) return;
+    
+    const tile = tileRef.current;
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = tile.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      // Effet de rotation 3D subtil
+      const rotateX = (y - centerY) / 20;
+      const rotateY = (centerX - x) / 20;
+      
+      tile.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
+    };
+    
+    const handleMouseLeave = () => {
+      tile.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)';
+    };
+    
+    tile.addEventListener('mousemove', handleMouseMove);
+    tile.addEventListener('mouseleave', handleMouseLeave);
+    
+    return () => {
+      tile.removeEventListener('mousemove', handleMouseMove);
+      tile.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, [reduceMotion]);
+
+  return (
+    <motion.button
+      ref={tileRef}
+      type="button"
+      aria-label={`Ouvrir la démo: ${item.title}`}
+      className="group relative text-left overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+      style={{
+        borderRadius: 24,
+        border: "1px solid rgba(255,255,255,0.15)",
+        background: "rgba(20,20,20,0.8)",
+        boxShadow: "0 4px 30px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
+        transition: "transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), box-shadow 0.3s ease",
+        willChange: "transform",
+        minHeight: 280,
+        width: "100%",
+      }}
+      initial={{ opacity: 1, y: 0, scale: 1 }} // Toujours visible dès le départ
+      onMouseEnter={() => {
+        setIsHovered(true);
+        if (reduceMotion) return;
+        videoRef.current?.play().catch(() => {});
+      }}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        if (reduceMotion) return;
+        videoRef.current?.pause();
+      }}
+      onClick={(e) => {
+        const o: Origin = { x: e.clientX, y: e.clientY, t: Date.now() };
+        try {
+          sessionStorage.setItem("eshopnova-demo-origin", JSON.stringify(o));
+        } catch {}
+        onOpen(o, item);
+      }}
+    >
+      <div className="relative aspect-[16/10] w-full overflow-hidden" style={{ borderRadius: 24, background: "#1a1a1a" }}>
+        {canUseVideo ? (
+          <video
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700"
+            style={{
+              transform: isHovered ? 'scale(1.08)' : 'scale(1)',
+              zIndex: 5,
+              display: "block",
+            }}
+            poster={item.posterSrc}
+            muted
+            playsInline
+            loop
+            autoPlay
+            preload="auto"
+            onError={() => setVideoOk(false)}
+          >
+            <source src={item.videoSrc} type="video/mp4" />
+            Votre navigateur ne supporte pas la vid\u00e9o.
+          </video>
+        ) : (
+          // Gradient animé élégant et dynamique
+          <motion.div
+            className="absolute inset-0"
+            style={{
+              background: `
+                radial-gradient(circle at 20% 30%, 
+                  hsl(${index * 40 + 10}, 75%, 55%) 0%, 
+                  hsl(${index * 40 + 50}, 65%, 45%) 35%,
+                  hsl(${index * 40 + 80}, 55%, 35%) 65%,
+                  rgba(8,8,8,0.98) 100%)
+              `,
+              zIndex: 5,
+            }}
+            animate={{
+              backgroundPosition: isHovered ? ["0% 0%", "100% 100%"] : ["0% 0%", "50% 50%"],
+              backgroundSize: isHovered ? ["100% 100%", "150% 150%"] : ["140% 140%", "120% 120%"],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              repeatType: "reverse",
+              ease: "easeInOut",
+            }}
+          >
+            {/* Pattern overlay avec effet de profondeur */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundImage: `
+                  radial-gradient(circle at 10% 20%, rgba(255,255,255,0.15) 0%, transparent 40%),
+                  radial-gradient(circle at 90% 70%, rgba(255,255,255,0.1) 0%, transparent 35%),
+                  radial-gradient(circle at 50% 50%, rgba(184,115,51,0.2) 0%, transparent 50%)
+                `,
+              }}
+            />
+            
+            {/* Particules animées */}
+            <motion.div
+              className="absolute inset-0"
+              animate={{
+                opacity: [0.3, 0.6, 0.3],
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              {[...Array(8)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute w-1 h-1 rounded-full bg-white"
+                  style={{
+                    left: `${(i * 23 + 10) % 90}%`,
+                    top: `${(i * 31 + 15) % 80}%`,
+                    opacity: 0.4,
+                  }}
+                  animate={{
+                    y: [0, -20, 0],
+                    opacity: [0.2, 0.6, 0.2],
+                    scale: [1, 1.5, 1],
+                  }}
+                  transition={{
+                    duration: 3 + i * 0.5,
+                    repeat: Infinity,
+                    delay: i * 0.3,
+                  }}
+                />
+              ))}
+            </motion.div>
+
+            {/* Titre stylisé au centre */}
+            <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 100 }}>
+              <div className="text-center px-6">
+                <motion.p 
+                  style={{ 
+                    color: "rgba(255,255,255,0.95)", 
+                    fontSize: "clamp(20px, 4vw, 32px)",
+                    fontWeight: "800",
+                    textShadow: "0 2px 20px rgba(0,0,0,0.5)",
+                    letterSpacing: "-0.02em",
+                  }}
+                  animate={{
+                    scale: isHovered ? 1.05 : 1,
+                  }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {item.title}
+                </motion.p>
+                <motion.p 
+                  style={{ 
+                    color: "rgba(255,255,255,0.7)", 
+                    fontSize: 14,
+                    marginTop: 12,
+                    letterSpacing: "0.15em",
+                    textTransform: "uppercase",
+                    fontWeight: 600,
+                  }}
+                  animate={{
+                    y: isHovered ? -3 : 0,
+                  }}
+                  transition={{ duration: 0.3 }}
+                >
+                  Démo {index + 1} • {item.tag}
+                </motion.p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Overlay gradient amélioré */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+          style={{
+            background: `
+              linear-gradient(to bottom, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.0) 40%, rgba(0,0,0,0.75) 100%),
+              radial-gradient(circle at 50% 50%, transparent 0%, rgba(0,0,0,0.2) 100%)
+            `,
+            opacity: isHovered ? 0.6 : 1,
+            zIndex: 10,
+          }}
+        />
+
+        {/* Effet de brillance au survol */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+          style={{
+            background: "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%)",
+            opacity: isHovered ? 1 : 0,
+            zIndex: 10,
+          }}
+        />
+
+        {/* Tag avec animation */}
+        <motion.div 
+          className="absolute left-5 top-5"
+          animate={{ y: isHovered ? -3 : 0, opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          style={{ zIndex: 20 }}
+        >
+          <span
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] uppercase tracking-[0.22em] font-medium backdrop-blur-md"
+            style={{
+              background: "rgba(184,115,51,0.9)",
+              border: "1px solid rgba(184,115,51,1)",
+              color: "rgba(255,255,255,0.95)",
+            }}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            {item.tag}
+          </span>
+        </motion.div>
+
+        {/* Contenu du bas */}
+        <div className="absolute left-0 right-0 bottom-0 p-6" style={{ zIndex: 20 }}>
+          <motion.div
+            animate={{ y: isHovered ? -5 : 0 }}
+            transition={{ duration: 0.4, ease: [0.33, 1, 0.68, 1] }}
+          >
+            <p
+              className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] leading-tight"
+              style={{ color: "var(--fg)" }}
+            >
+              {item.title}
+            </p>
+            <div className="flex items-center gap-2 mt-3">
+              <motion.span 
+                className="text-xs font-medium tracking-wide"
+                style={{ color: "var(--accent)" }}
+                animate={{ x: isHovered ? 5 : 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                Voir le projet
+              </motion.span>
+              <motion.svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                style={{ color: "var(--accent)" }}
+                animate={{ x: isHovered ? 8 : 0, opacity: isHovered ? 1 : 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </motion.svg>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Bordure animée au survol */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+          style={{
+            borderRadius: 24,
+            border: "1px solid rgba(184,115,51,0.5)",
+            opacity: isHovered ? 1 : 0,
+          }}
+        />
+      </div>
+    </motion.button>
+  );
+}
+
+export default function DemoWorldSection() {
+  const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const curtainLeftRef = useRef<HTMLDivElement>(null);
+  const curtainRightRef = useRef<HTMLDivElement>(null);
+  const seedRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const cardsRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const demos: DemoItem[] = useMemo(
+    () => [
+      {
+        title: "Marketplace — Multi-vendeurs",
+        tag: "Market",
+        href: "https://example.com",
+        // Pas de videoSrc - utilise gradient animé
+      },
+      {
+        title: "Boutique SaaS — Template premium",
+        tag: "SaaS",
+        href: "https://example.com",
+      },
+      {
+        title: "E-commerce sur-mesure — Brand",
+        tag: "Custom",
+        href: "https://example.com",
+      },
+      {
+        title: "Boutique — Mode / Lifestyle",
+        tag: "Store",
+        href: "https://example.com",
+      },
+      {
+        title: "Portfolio — Créatif Digital",
+        tag: "Portfolio",
+        href: "https://example.com",
+      },
+    ],
+    []
+  );
+
+  // GSAP ScrollTrigger - Carousel avec mouvements rapides une carte à la fois
+  useLayoutEffect(() => {
+    if (reduceMotion) return;
+    if (typeof window === "undefined") return;
+
+    // Initialiser les positions des rideaux et du contenu
+    gsap.set([curtainLeftRef.current, curtainRightRef.current], { x: "0%", opacity: 1 });
+    gsap.set(contentRef.current, { scale: 1, y: 0, opacity: 1 });
+    
+    // Initialiser toutes les cartes hors écran à droite
+    cardsRefs.current.forEach((card) => {
+      if (card) {
+        gsap.set(card, { 
+          x: 400,
+          opacity: 0,
+          scale: 0.9,
+        });
+      }
+    });
+
+    const ctx = gsap.context(() => {
+      const numCards = demos.length;
+      // Durée : ouverture + (arrivée + pause + départ) pour chaque carte
+      const openingDuration = 0.25; // 25% pour l'ouverture
+      const cardCycleDuration = 0.75 / numCards; // 75% divisé par nombre de cartes
+      
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: triggerRef.current,
+          start: "top top",
+          end: `+=${600 + numCards * 180}%`, // Durée augmentée pour ralentir
+          scrub: 1.8, // Scrub plus élevé = mouvement plus lent et fluide
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+        },
+      });
+
+      // Phase 1 (0% - 15%): Le seed disparaît
+      tl.to(
+        seedRef.current,
+        {
+          scale: 0.7,
+          opacity: 0,
+          duration: 0.15,
+          ease: "power2.out",
+        },
+        0
+      );
+
+      // Phase 2 (5% - 25%): Les rideaux s'ouvrent élégamment
+      tl.to(
+        curtainLeftRef.current,
+        {
+          x: "-110%",
+          opacity: 0,
+          duration: 0.2,
+          ease: "power3.inOut",
+        },
+        0.05
+      );
+
+      tl.to(
+        curtainRightRef.current,
+        {
+          x: "110%",
+          opacity: 0,
+          duration: 0.2,
+          ease: "power3.inOut",
+        },
+        0.05
+      );
+
+      // Phase 3 (20% - 25%): Le contenu s'anime
+      tl.fromTo(
+        contentRef.current,
+        {
+          scale: 1.02,
+          y: 10,
+        },
+        {
+          scale: 1,
+          y: 0,
+          duration: 0.05,
+          ease: "power2.out",
+        },
+        0.2
+      );
+
+      // Phase 4 (25% - 100%): Carousel des cartes
+      cardsRefs.current.forEach((card, i) => {
+        if (!card) return;
+        
+        const cycleStart = openingDuration + (i * cardCycleDuration);
+        const entryDuration = cardCycleDuration * 0.25; // 25% pour arrivée rapide
+        const displayDuration = cardCycleDuration * 0.5; // 50% pour pause au centre
+        const exitDuration = cardCycleDuration * 0.25; // 25% pour départ rapide
+        
+        // Arrivée rapide de la droite au centre
+        tl.fromTo(
+          card,
+          {
+            x: 400,
+            opacity: 0,
+            scale: 0.9,
+            rotationY: 20,
+          },
+          {
+            x: 0,
+            opacity: 1,
+            scale: 1,
+            rotationY: 0,
+            duration: entryDuration,
+            ease: "power2.out",
+          },
+          cycleStart
+        );
+
+        // Légère animation pendant la pause pour garder vivant
+        tl.to(
+          card,
+          {
+            scale: 1.02,
+            duration: displayDuration * 0.3,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: 1,
+          },
+          cycleStart + entryDuration + displayDuration * 0.2
+        );
+
+        // Départ rapide vers la gauche
+        tl.to(
+          card,
+          {
+            x: -400,
+            opacity: 0,
+            scale: 0.9,
+            rotationY: -20,
+            duration: exitDuration,
+            ease: "power2.in",
+          },
+          cycleStart + entryDuration + displayDuration
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [reduceMotion, demos.length]);
+
+  const open = (o: Origin, item: DemoItem) => {
+    try {
+      sessionStorage.setItem("eshopnova-demo-origin", JSON.stringify(o));
+    } catch {}
+    try {
+      window.open(item.href, "_blank", "noopener,noreferrer");
+    } catch {}
+  };
+
+  return (
+    <section
+      id="demo"
+      ref={sectionRef}
+      className="relative"
+      style={{ background: "var(--bg)", overflow: "hidden" }}
+    >
+      {/* Trigger pour le ScrollTrigger avec pin */}
+      <div
+        ref={triggerRef}
+        className="relative min-h-screen"
+        style={{
+          borderTop: "1px solid var(--border)",
+          borderBottom: "1px solid var(--border)",
+          overflow: "hidden", // Empêcher les rideaux de dépasser hors de la section
+        }}
+      >
+        {/* Background effects */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 grid-lines opacity-20" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 70% 45% at 50% 30%, rgba(184,115,51,0.10) 0%, transparent 70%)",
+            }}
+          />
+
+          <div className="absolute inset-0 overflow-hidden opacity-[0.12]">
+            <div className="absolute left-0 right-0 top-[-10%]">
+              <div
+                className="font-display font-extrabold uppercase select-none pointer-events-none"
+                style={{
+                  color: "var(--fg)",
+                  opacity: 0.08,
+                  fontSize: "clamp(5rem,16vw,14rem)",
+                  lineHeight: 0.82,
+                  letterSpacing: "-0.05em",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                DEMO WORLD DEMO WORLD DEMO WORLD
+              </div>
+              <div
+                className="font-display font-extrabold uppercase select-none pointer-events-none"
+                style={{
+                  color: "var(--fg)",
+                  opacity: 0.055,
+                  fontSize: "clamp(5rem,16vw,14rem)",
+                  lineHeight: 0.82,
+                  letterSpacing: "-0.05em",
+                  whiteSpace: "nowrap",
+                  transform: "translateX(-12%)",
+                }}
+              >
+                MARKETPLACE SITES MARKETPLACE SITES
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Contenu principal - AU-DESSUS des rideaux maintenant */}
+        <div
+          ref={contentRef}
+          className="relative z-20 h-full min-h-screen px-6 md:px-12 pt-28 pb-16"
+          style={{ 
+            opacity: 1,
+            overflow: "visible",
+          }}
+        >
+          <div className="max-w-[1400px] mx-auto" style={{ overflow: "visible" }}>
+            {/* Header avec animations style wodniack */}
+            <div className="mb-16 max-w-4xl">
+              {/* Ligne décorative animée */}
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                className="w-24 h-px mb-8"
+                style={{ 
+                  background: "linear-gradient(90deg, var(--accent), transparent)",
+                  transformOrigin: "left",
+                }}
+              />
+              
+              {/* Label animé */}
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="text-[11px] uppercase tracking-[0.35em] mb-6 flex items-center gap-3"
+                style={{ color: "var(--accent)" }}
+              >
+                <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
+                Démo immersive
+              </motion.p>
+              
+              {/* Titre principal avec effet de révélation */}
+              <div className="overflow-hidden">
+                <motion.h2
+                  initial={{ y: "100%" }}
+                  whileInView={{ y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display text-[clamp(2.5rem,6vw,5.5rem)] font-extrabold leading-[0.95] tracking-[-0.04em]"
+                  style={{ color: "var(--fg)" }}
+                >
+                  Entre dans l&apos;univers.
+                </motion.h2>
+              </div>
+              <div className="overflow-hidden">
+                <motion.h2
+                  initial={{ y: "100%" }}
+                  whileInView={{ y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display text-[clamp(2.5rem,6vw,5.5rem)] font-extrabold leading-[0.95] tracking-[-0.04em]"
+                  style={{ color: "var(--accent)" }}
+                >
+                  Choisis une démo.
+                </motion.h2>
+              </div>
+              
+              {/* Sous-titre */}
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.5 }}
+                className="text-base md:text-lg mt-8 max-w-xl"
+                style={{ color: "var(--fg-muted)" }}
+              >
+                Explore nos créations et découvre comment nous transformons les idées en expériences digitales mémorables.
+              </motion.p>
+            </div>
+
+            {reduceMotion ? (
+              <div className="grid lg:grid-cols-2 gap-6">
+                {demos.map((d, i) => (
+                  <DemoTile
+                    key={`${d.tag}-${d.title}`}
+                    item={d}
+                    onOpen={open}
+                    reduceMotion={!!reduceMotion}
+                    index={i}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div
+                className="relative"
+                style={{ 
+                  borderRadius: 18,
+                  minHeight: 500,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  perspective: "1500px",
+                }}
+              >
+                {demos.map((d, i) => (
+                  <div
+                    key={`${d.tag}-${d.title}`}
+                    ref={(el) => { cardsRefs.current[i] = el; }}
+                    className="absolute"
+                    style={{ 
+                      width: "min(800px, 85vw)",
+                      transformStyle: "preserve-3d",
+                    }}
+                  >
+                    <DemoTile item={d} onOpen={open} reduceMotion={false} index={i} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Seed (logo au centre) avec animations wodniack-style */}
+        <div
+          ref={seedRef}
+          className="absolute inset-0 z-30 flex items-center justify-center px-6 pointer-events-none"
+          style={{ opacity: reduceMotion ? 0 : 1 }}
+        >
+          <div className="w-full max-w-3xl mx-auto text-center">
+            {/* Container du seed avec anneaux animés */}
+            <div className="relative mx-auto" style={{ width: 200, height: 200 }}>
+              {/* Anneau externe pulsant */}
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  borderRadius: 999,
+                  border: "1px solid rgba(184,115,51,0.2)",
+                }}
+                animate={{
+                  scale: [1, 1.15, 1],
+                  opacity: [0.5, 0, 0.5],
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+              {/* Second anneau pulsant (décalé) */}
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  borderRadius: 999,
+                  border: "1px solid rgba(184,115,51,0.15)",
+                }}
+                animate={{
+                  scale: [1, 1.25, 1],
+                  opacity: [0.3, 0, 0.3],
+                }}
+                transition={{
+                  duration: 3,
+                  delay: 1,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+              {/* Cercle principal */}
+              <motion.div
+                className="absolute inset-2 flex items-center justify-center"
+                style={{
+                  borderRadius: 999,
+                  border: "1px solid rgba(184,115,51,0.55)",
+                  background: "rgba(6,6,6,0.95)",
+                  boxShadow: "0 0 0 1px rgba(255,255,255,0.06) inset, 0 25px 80px rgba(0,0,0,0.65)",
+                }}
+                animate={{
+                  boxShadow: [
+                    "0 0 0 1px rgba(255,255,255,0.06) inset, 0 25px 80px rgba(0,0,0,0.65), 0 0 60px rgba(184,115,51,0.15)",
+                    "0 0 0 1px rgba(255,255,255,0.06) inset, 0 25px 80px rgba(0,0,0,0.65), 0 0 100px rgba(184,115,51,0.25)",
+                    "0 0 0 1px rgba(255,255,255,0.06) inset, 0 25px 80px rgba(0,0,0,0.65), 0 0 60px rgba(184,115,51,0.15)",
+                  ],
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                {/* Lettre N animée */}
+                <motion.span
+                  className="font-display text-8xl font-black"
+                  style={{
+                    color: "var(--accent)",
+                    textShadow: "0 0 40px rgba(184,115,51,0.4)",
+                  }}
+                  animate={{
+                    textShadow: [
+                      "0 0 40px rgba(184,115,51,0.4)",
+                      "0 0 60px rgba(184,115,51,0.6)",
+                      "0 0 40px rgba(184,115,51,0.4)",
+                    ],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  N
+                </motion.span>
+              </motion.div>
+              {/* Points orbitaux */}
+              <motion.div
+                className="absolute inset-0"
+                style={{ borderRadius: 999 }}
+                animate={{ rotate: 360 }}
+                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              >
+                <div
+                  className="absolute"
+                  style={{
+                    top: "50%",
+                    left: -3,
+                    width: 6,
+                    height: 6,
+                    borderRadius: 999,
+                    background: "var(--accent)",
+                    transform: "translateY(-50%)",
+                    boxShadow: "0 0 12px rgba(184,115,51,0.6)",
+                  }}
+                />
+              </motion.div>
+            </div>
+            {/* Texte indicatif */}
+            <motion.div
+              className="mt-12"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5, duration: 0.8 }}
+            >
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <motion.div
+                  className="w-1 h-1 rounded-full"
+                  style={{ background: "var(--accent)" }}
+                  animate={{ opacity: [1, 0.3, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                />
+                <p
+                  className="text-[11px] uppercase tracking-[0.35em] font-medium"
+                  style={{ color: "rgba(255,255,255,0.75)" }}
+                >
+                  Défile pour ouvrir
+                </p>
+                <motion.div
+                  className="w-1 h-1 rounded-full"
+                  style={{ background: "var(--accent)" }}
+                  animate={{ opacity: [1, 0.3, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity, delay: 0.75 }}
+                />
+              </div>
+              {/* Flèche animée */}
+              <motion.div
+                className="flex justify-center"
+                animate={{ y: [0, 8, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="rgba(184,115,51,0.7)"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 5v14M5 12l7 7 7-7" />
+                </svg>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Rideaux avec texte défilant style wodniack - AU-DESSUS du contenu */}
+        <div className="absolute inset-0 z-25 pointer-events-none" style={{ overflow: "visible" }}>
+          {/* Rideau gauche */}
+          <div
+            ref={curtainLeftRef}
+            className="absolute inset-y-0 left-0 w-1/2 overflow-hidden"
+            style={{
+              background: "rgba(8,8,8,0.98)",
+              borderRight: "1px solid rgba(255,255,255,0.06)",
+            }}
+          >
+            {/* Texte défilant vertical */}
+            <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+              <motion.div
+                className="absolute whitespace-nowrap"
+                style={{
+                  writingMode: "vertical-rl",
+                  textOrientation: "mixed",
+                  fontSize: "clamp(80px, 15vw, 200px)",
+                  fontWeight: 900,
+                  color: "rgba(184,115,51,0.03)",
+                  letterSpacing: "-0.02em",
+                }}
+                animate={{ y: ["0%", "-50%"] }}
+                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+              >
+                NOVA • DESIGN • CREATIVE • NOVA • DESIGN • CREATIVE • 
+              </motion.div>
+            </div>
+            <div
+              className="absolute inset-y-0 right-0 w-px"
+              style={{ background: "rgba(184,115,51,0.35)" }}
+            />
+            {/* Gradient overlay */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent 0%, rgba(184,115,51,0.04) 100%)",
+              }}
+            />
+          </div>
+
+          {/* Rideau droit */}
+          <div
+            ref={curtainRightRef}
+            className="absolute inset-y-0 right-0 w-1/2 overflow-hidden"
+            style={{
+              background: "rgba(8,8,8,0.98)",
+              borderLeft: "1px solid rgba(255,255,255,0.06)",
+            }}
+          >
+            {/* Texte défilant vertical (inversé) */}
+            <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+              <motion.div
+                className="absolute whitespace-nowrap"
+                style={{
+                  writingMode: "vertical-rl",
+                  textOrientation: "mixed",
+                  fontSize: "clamp(80px, 15vw, 200px)",
+                  fontWeight: 900,
+                  color: "rgba(184,115,51,0.03)",
+                  letterSpacing: "-0.02em",
+                }}
+                animate={{ y: ["-50%", "0%"] }}
+                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+              >
+                STUDIO • DIGITAL • VISION • STUDIO • DIGITAL • VISION • 
+              </motion.div>
+            </div>
+            <div
+              className="absolute inset-y-0 left-0 w-px"
+              style={{ background: "rgba(184,115,51,0.35)" }}
+            />
+            {/* Gradient overlay */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(-90deg, transparent 0%, rgba(184,115,51,0.04) 100%)",
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Badges avec animations wodniack-style */}
+        <motion.div
+          className="absolute left-6 top-6 z-40"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+        >
+          <div
+            className="flex items-center gap-2"
+            style={{
+              border: "1px solid rgba(184,115,51,0.35)",
+              background: "rgba(0,0,0,0.45)",
+              backdropFilter: "blur(10px)",
+              color: "rgba(255,255,255,0.85)",
+              borderRadius: 999,
+              padding: "10px 16px",
+              fontSize: 10,
+              letterSpacing: "0.25em",
+              textTransform: "uppercase",
+              fontWeight: 500,
+            }}
+          >
+            <motion.span
+              className="w-2 h-2 rounded-full"
+              style={{ background: "#22c55e" }}
+              animate={{ opacity: [1, 0.4, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+            Demo Mode
+          </div>
+        </motion.div>
+        <motion.div
+          className="absolute right-6 top-6 z-40"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4, duration: 0.6 }}
+        >
+          <div
+            className="flex items-center gap-2"
+            style={{
+              border: "1px solid rgba(255,255,255,0.1)",
+              background: "rgba(0,0,0,0.35)",
+              backdropFilter: "blur(10px)",
+              color: "rgba(255,255,255,0.75)",
+              borderRadius: 999,
+              padding: "10px 16px",
+              fontSize: 10,
+              letterSpacing: "0.25em",
+              textTransform: "uppercase",
+              fontWeight: 500,
+            }}
+          >
+            <motion.span
+              style={{ color: "var(--accent)" }}
+              animate={{ opacity: [0.7, 1, 0.7] }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              ◆
+            </motion.span>
+            Presentation World
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+// END OF FILE: components/sections/DemoWorldSection.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/sections/FeaturesSection.tsx
+
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
+import { useLocale } from "@/contexts/LocaleContext";
+import { Reveal, RevealText, LineReveal, GlowBadge } from "@/components/ui/Animations";
+
+const cardAccents = ["var(--accent)"];
+
+export default function FeaturesSection() {
+  const { t } = useLocale();
+
+  return (
+    <section
+      id="features"
+      className="py-32 md:py-44 relative overflow-hidden"
+      style={{ background: "var(--bg-alt)" }}
+    >
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
+        {/* Badge */}
+        <Reveal>
+          <GlowBadge>{t.features.badge}</GlowBadge>
+        </Reveal>
+
+        <div className="mt-6 mb-14">
+          <LineReveal />
+        </div>
+
+        {/* Title + subtitle */}
+        <div className="grid md:grid-cols-2 gap-12 md:gap-20 mb-20">
+          <RevealText>
+            <h2
+              className="font-display text-[clamp(2.2rem,5vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em]"
+              style={{ color: "var(--fg)" }}
+            >
+              {t.features.title}
+            </h2>
+          </RevealText>
+
+          <Reveal delay={0.2} y={20}>
+            <p
+              className="text-base sm:text-lg leading-[1.85] mt-2"
+              style={{ color: "var(--fg-secondary)" }}
+            >
+              {t.features.subtitle}
+            </p>
+          </Reveal>
+        </div>
+
+        {/* Features grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px" style={{ background: "var(--border)" }}>
+          {t.features.items.map((feature: { title: string; description: string }, i: number) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.7, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ y: -4 }}
+              className="relative p-8 sm:p-10 h-full group"
+              style={{ background: "var(--bg-alt)" }}
+            >
+              {/* Top accent line that grows on hover */}
+              <motion.div
+                className="absolute inset-x-0 top-0 h-0.5"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: 0.3 + i * 0.05 }}
+                style={{
+                  background: cardAccents[i % cardAccents.length],
+                  transformOrigin: "left",
+                }}
+              />
+
+              {/* Number */}
+              <span
+                className="text-[10px] font-mono tracking-[0.2em] block mb-6"
+                style={{ color: cardAccents[i % cardAccents.length] }}
+              >
+                0{i + 1}
+              </span>
+
+              <h3
+                className="font-display text-lg sm:text-xl font-bold mb-3 tracking-[-0.02em]"
+                style={{ color: "var(--fg)" }}
+              >
+                {feature.title}
+              </h3>
+              <p
+                className="text-sm leading-[1.85]"
+                style={{ color: "var(--fg-secondary)" }}
+              >
+                {feature.description}
+              </p>
+
+              {/* Hover glow */}
+              <div
+                className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-500"
+                style={{
+                  background: `radial-gradient(ellipse at 50% 100%, ${cardAccents[i % cardAccents.length]}08 0%, transparent 70%)`,
+                }}
+              />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+// END OF FILE: components/sections/FeaturesSection.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/sections/HeroSection.tsx
+
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { useLocale } from "@/contexts/LocaleContext";
+import dynamic from "next/dynamic";
+
+const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
+  ssr: false,
+  loading: () => null,
+});
+
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&";
+
+function ScrambleText({ text, className }: { text: string; className?: string }) {
+  const [display, setDisplay] = useState(text);
+  const [revealed, setRevealed] = useState(false);
+  const frameRef = useRef(0);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      let iter = 0;
+      const interval = setInterval(() => {
+        setDisplay(
+          text
+            .split("")
+            .map((char, idx) => {
+              if (idx < iter) return text[idx];
+              if (char === " ") return " ";
+              return CHARS[Math.floor(Math.random() * CHARS.length)];
+            })
+            .join("")
+        );
+        iter += 0.5;
+        if (iter >= text.length) {
+          clearInterval(interval);
+          setDisplay(text);
+          setRevealed(true);
+        }
+      }, 30);
+      return () => clearInterval(interval);
+    }, 800);
+    return () => clearTimeout(timeout);
+  }, [text]);
+
+  return <span className={className}>{display}</span>;
+}
+
+export default function HeroSection() {
+  const { t } = useLocale();
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springX = useSpring(mouseX, { stiffness: 60, damping: 20 });
+  const springY = useSpring(mouseY, { stiffness: 60, damping: 20 });
+  const rotateX = useTransform(springY, [-300, 300], [4, -4]);
+  const rotateY = useTransform(springX, [-300, 300], [-4, 4]);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const { innerWidth, innerHeight } = window;
+    mouseX.set(e.clientX - innerWidth / 2);
+    mouseY.set(e.clientY - innerHeight / 2);
+  };
+
+  const stats = [
+    { value: "500+", label: "Boutiques actives" },
+    { value: "99.9%", label: "Uptime garanti" },
+    { value: "3s", label: "Mise en ligne" },
+  ];
+
+  return (
+    <section
+      className="relative min-h-screen flex flex-col overflow-hidden"
+      onMouseMove={handleMouseMove}
+    >
+      {/* WebGL Background */}
+      <div className="absolute inset-0 z-0">
+        <HeroScene />
+      </div>
+
+      {/* Radial gradient overlay */}
+      <div
+        className="absolute inset-0 z-[2] pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(184,115,51,0.08) 0%, transparent 70%), radial-gradient(ellipse 60% 40% at 80% 80%, rgba(240,236,230,0.03) 0%, transparent 60%), linear-gradient(to bottom, transparent 52%, rgba(8,8,8,0.95) 100%)",
+        }}
+      />
+
+      {/* Content */}
+      <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Top badge */}
+        <div className="flex-1 flex items-center justify-center pt-32">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="flex flex-col items-center text-center px-6"
+          >
+            {/* Pill badge */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-8 text-xs uppercase tracking-[0.2em]"
+              style={{
+                background: "rgba(184,115,51,0.10)",
+                border: "1px solid rgba(184,115,51,0.24)",
+                color: "var(--accent)",
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "var(--accent)" }} />
+              NeureNova — Commerce Platform
+            </motion.div>
+
+            {/* Giant headline */}
+            <motion.div
+              style={{ rotateX, rotateY, transformPerspective: 1200 }}
+              className="mb-6"
+            >
+              <div className="overflow-hidden mb-2">
+                <motion.h1
+                  initial={{ y: "110%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 1.1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display text-[clamp(3.5rem,10vw,9rem)] font-extrabold leading-[0.88] tracking-[-0.04em]"
+                  style={{ color: "var(--fg)" }}
+                >
+                  <ScrambleText text="ESHOPNOVA" />
+                </motion.h1>
+              </div>
+              <div className="overflow-hidden">
+                <motion.h1
+                  initial={{ y: "110%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 1.1, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display text-[clamp(3.5rem,10vw,9rem)] font-extrabold leading-[0.88] tracking-[-0.04em] gradient-text-accent"
+                >
+                  L&apos;AVENIR
+                </motion.h1>
+              </div>
+              <div className="overflow-hidden">
+                <motion.h1
+                  initial={{ y: "110%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 1.1, delay: 0.78, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display text-[clamp(3.5rem,10vw,9rem)] font-extrabold leading-[0.88] tracking-[-0.04em]"
+                  style={{ color: "var(--fg)", opacity: 0.25 }}
+                >
+                  DU COMMERCE
+                </motion.h1>
+              </div>
+            </motion.div>
+
+            {/* Subtitle */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 1, ease: [0.25, 0.1, 0.25, 1] }}
+              className="text-base sm:text-lg leading-relaxed max-w-xl"
+              style={{ color: "var(--fg-secondary)" }}
+            >
+              {t.hero.subtitle}
+            </motion.p>
+
+            {/* CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 1.15, ease: [0.25, 0.1, 0.25, 1] }}
+              className="flex flex-col sm:flex-row items-center gap-4 mt-10"
+            >
+              <a
+                href="#services"
+                className="group relative inline-flex items-center gap-3 px-8 py-4 text-sm uppercase tracking-[0.18em] font-medium overflow-hidden"
+                style={{
+                  background: "var(--accent)",
+                  color: "#fff",
+                }}
+              >
+                <span className="relative z-10">{t.hero.cta}</span>
+                <svg className="relative z-10 w-4 h-4" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
+              <a
+                href="#contact"
+                className="group inline-flex items-center gap-3 px-8 py-4 text-sm uppercase tracking-[0.18em] font-medium transition-all duration-500"
+                style={{
+                  background: "transparent",
+                  color: "var(--fg-secondary)",
+                  border: "1px solid var(--border-strong)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = "var(--fg)";
+                  e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = "var(--fg-secondary)";
+                  e.currentTarget.style.borderColor = "var(--border-strong)";
+                }}
+              >
+                {t.hero.ctaSecondary}
+              </a>
+            </motion.div>
+          </motion.div>
+        </div>
+
+        {/* Stats bar at bottom */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 1.4 }}
+          className="relative z-10 px-6 md:px-12 pb-12"
+        >
+          <div
+            className="max-w-[1400px] mx-auto grid grid-cols-3 gap-0"
+            style={{ borderTop: "1px solid var(--border)" }}
+          >
+            {stats.map((s, i) => (
+              <div key={i} className="pt-6 pr-6">
+                <p
+                  className="font-display text-2xl sm:text-3xl font-bold mb-1"
+                  style={{ color: "var(--fg)" }}
+                >
+                  {s.value}
+                </p>
+                <p className="text-xs uppercase tracking-[0.15em]" style={{ color: "var(--fg-muted)" }}>
+                  {s.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Scroll indicator */}
+      <motion.div
+        className="absolute bottom-12 right-6 md:right-12 flex flex-col items-center gap-3 z-10"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.8, duration: 0.8 }}
+      >
+        <span
+          className="text-[10px] uppercase tracking-[0.25em]"
+          style={{ color: "var(--fg-muted)", writingMode: "vertical-rl" }}
+        >
+          scroll
+        </span>
+        <motion.div
+          className="w-px h-12"
+          style={{ background: "var(--border-strong)" }}
+          animate={{ scaleY: [0, 1, 0], originY: 0 }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </motion.div>
+    </section>
+  );
+}
+// END OF FILE: components/sections/HeroSection.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/sections/InnovationSection.tsx
+
+"use client";
+
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useLocale } from "@/contexts/LocaleContext";
+import { Reveal, RevealText, LineReveal, GlowBadge, StaggerContainer, StaggerItem } from "@/components/ui/Animations";
+
+export default function InnovationSection() {
+  const { t } = useLocale();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "-15%"]);
+
+  const stats = [
+    { label: t.innovation.stats.security, value: t.innovation.stats.securityValue, accent: "var(--accent)" },
+    { label: t.innovation.stats.speed, value: t.innovation.stats.speedValue, accent: "var(--accent)" },
+    { label: t.innovation.stats.network, value: t.innovation.stats.networkValue, accent: "var(--accent)" },
+  ];
+
+  const featureIcons = ["✦", "↗", "◎", "⋈"];
+
+  return (
+    <section
+      id="innovation"
+      ref={sectionRef}
+      className="py-32 md:py-44 relative overflow-hidden"
+      style={{ background: "var(--bg)" }}
+    >
+      {/* Parallax glow orb */}
+      <motion.div
+        style={{ y }}
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] pointer-events-none"
+      >
+        <div
+          className="w-full h-full rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle at center, rgba(184,115,51,0.08) 0%, rgba(240,236,230,0.03) 40%, transparent 70%)",
+            filter: "blur(60px)",
+          }}
+        />
+      </motion.div>
+
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative">
+        <Reveal>
+          <GlowBadge>{t.innovation.badge}</GlowBadge>
+        </Reveal>
+
+        <div className="mt-6 mb-14">
+          <LineReveal />
+        </div>
+
+        {/* Big statement */}
+        <div className="mb-20 max-w-4xl">
+          <RevealText>
+            <h2
+              className="font-display text-[clamp(2.2rem,5vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em]"
+              style={{ color: "var(--fg)" }}
+            >
+              {t.innovation.title}
+            </h2>
+          </RevealText>
+        </div>
+
+        {/* Two-column description */}
+        <div className="grid md:grid-cols-2 gap-12 md:gap-20 mb-20">
+          <Reveal delay={0.15} y={20}>
+            <p className="text-base sm:text-lg leading-[1.85]" style={{ color: "var(--fg-secondary)" }}>
+              {t.innovation.subtitle}
+            </p>
+          </Reveal>
+          <Reveal delay={0.25} y={20}>
+            <p className="text-base sm:text-lg leading-[1.85]" style={{ color: "var(--fg-secondary)" }}>
+              {t.innovation.description}
+            </p>
+          </Reveal>
+        </div>
+
+        {/* Features grid */}
+        <StaggerContainer className="grid sm:grid-cols-2 gap-0" stagger={0.07}>
+          {t.innovation.features.map((feature: string, i: number) => (
+            <StaggerItem key={i}>
+              <motion.div
+                className="py-8 pr-8 group cursor-default"
+                style={{ borderTop: "1px solid var(--border)" }}
+                whileHover={{ x: 6 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              >
+                <div className="flex items-start gap-4">
+                  <span
+                    className="text-lg mt-0.5 flex-shrink-0"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    {featureIcons[i % 4]}
+                  </span>
+                  <div>
+                    <span
+                      className="text-[10px] font-mono tracking-wider block mb-2"
+                      style={{ color: "var(--fg-muted)" }}
+                    >
+                      0{i + 1}
+                    </span>
+                    <p
+                      className="text-base font-medium leading-relaxed"
+                      style={{ color: "var(--fg)" }}
+                    >
+                      {feature}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
+
+        {/* Stats row */}
+        <div className="mt-20">
+          <LineReveal />
+          <div className="grid grid-cols-3 gap-0 pt-14">
+            {stats.map((stat, i) => (
+              <Reveal key={i} delay={0.1 + i * 0.1} y={20}>
+                <div
+                  className="py-4 pr-6"
+                  style={{ borderLeft: i > 0 ? "1px solid var(--border)" : undefined, paddingLeft: i > 0 ? "1.5rem" : 0 }}
+                >
+                  <p
+                    className="font-display text-[clamp(1.8rem,3.5vw,3rem)] font-bold tracking-[-0.04em] mb-1"
+                    style={{ color: stat.accent }}
+                  >
+                    {stat.value}
+                  </p>
+                  <p className="text-sm" style={{ color: "var(--fg-muted)" }}>
+                    {stat.label}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+// END OF FILE: components/sections/InnovationSection.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/sections/ServicesSection.tsx
+
+"use client";
+
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useLocale } from "@/contexts/LocaleContext";
+import { Reveal, RevealText, LineReveal, GlowBadge, StaggerContainer, StaggerItem } from "@/components/ui/Animations";
+
+export default function ServicesSection() {
+  const { t } = useLocale();
+  const [active, setActive] = useState(0);
+
+  const serviceAccents = ["var(--accent)", "var(--accent)", "var(--accent)"];
+
+  const services = [
+    { num: "01", data: t.services.custom, icon: "\u2692", accent: serviceAccents[0] },
+    { num: "02", data: t.services.saas, icon: "\u26a1", accent: serviceAccents[1] },
+    { num: "03", data: t.services.marketplace, icon: "\u22c6", accent: serviceAccents[2] },
+  ];
+
+  return (
+    <section
+      id="services"
+      className="py-32 md:py-44 relative overflow-hidden"
+      style={{ background: "var(--bg-alt)" }}
+    >
+      {/* Background accent blob */}
+      <div
+        className="absolute right-0 top-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(184,115,51,0.10) 0%, transparent 70%)",
+          filter: "blur(80px)",
+          transition: "background 0.8s ease",
+        }}
+      />
+
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative">
+        {/* Badge */}
+        <Reveal>
+          <GlowBadge>{t.services.badge}</GlowBadge>
+        </Reveal>
+
+        <div className="mt-6 mb-14">
+          <LineReveal />
+        </div>
+
+        {/* Title */}
+        <div className="mt-0 mb-20">
+          <RevealText>
+            <h2
+              className="font-display text-[clamp(2.2rem,5vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.03em] max-w-2xl"
+              style={{ color: "var(--fg)" }}
+            >
+              {t.services.title}
+            </h2>
+          </RevealText>
+        </div>
+
+        {/* Services layout */}
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-20">
+          {/* Left: tabs */}
+          <div className="lg:col-span-5 space-y-0">
+            {services.map((service, i) => (
+              <React.Fragment key={i}>
+                <button
+                  onClick={() => setActive(i)}
+                  className="w-full text-left group outline-none"
+                >
+                  <div
+                    className="flex items-start gap-5 py-8 transition-all duration-500 relative"
+                    style={{ opacity: active === i ? 1 : 0.38 }}
+                  >
+                    {/* Accent bar */}
+                    <motion.div
+                      className="absolute left-0 top-0 bottom-0 w-0.5"
+                      animate={{
+                        background: active === i ? service.accent : "transparent",
+                        opacity: active === i ? 1 : 0,
+                      }}
+                      transition={{ duration: 0.4 }}
+                    />
+
+                    <span
+                      className="text-xs font-mono tracking-wider mt-1.5 flex-shrink-0 pl-4"
+                      style={{ color: active === i ? service.accent : "var(--fg-muted)" }}
+                    >
+                      {service.num}
+                    </span>
+                    <div className="flex-1">
+                      <h3
+                        className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] mb-2"
+                        style={{ color: "var(--fg)" }}
+                      >
+                        {service.data.title}
+                      </h3>
+                      <AnimatePresence mode="wait">
+                        {active === i && (
+                          <motion.p
+                            key={i}
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                            className="leading-[1.8] text-sm"
+                            style={{ color: "var(--fg-secondary)" }}
+                          >
+                            {service.data.description}
+                          </motion.p>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                </button>
+                <div className="h-px" style={{ background: "var(--border)" }} />
+              </React.Fragment>
+            ))}
+          </div>
+
+          {/* Right: visual feature card */}
+          <div className="lg:col-span-7 flex items-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active}
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full"
+              >
+                {/* Card */}
+                <div
+                  className="relative p-8 sm:p-12 glass overflow-hidden"
+                >
+                  {/* Gradient top accent */}
+                  <div
+                    className="absolute inset-x-0 top-0 h-0.5"
+                    style={{ background: `linear-gradient(90deg, ${services[active].accent}, transparent)` }}
+                  />
+
+                  {/* Number watermark */}
+                  <div
+                    className="absolute right-8 top-4 font-display text-[8rem] font-extrabold leading-none select-none pointer-events-none"
+                    style={{ color: "rgba(255,255,255,0.03)" }}
+                  >
+                    {services[active].num}
+                  </div>
+
+                  <div
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded mb-6 text-xs uppercase tracking-[0.15em]"
+                    style={{
+                      background: `${services[active].accent}15`,
+                      border: `1px solid ${services[active].accent}30`,
+                      color: services[active].accent,
+                    }}
+                  >
+                    {services[active].data.title}
+                  </div>
+
+                  <StaggerContainer className="space-y-3">
+                    {services[active].data.features.map((feature: string, fi: number) => (
+                      <StaggerItem key={fi}>
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="w-1 h-1 rounded-full flex-shrink-0"
+                            style={{ background: services[active].accent }}
+                          />
+                          <span
+                            className="text-sm"
+                            style={{ color: "var(--fg-secondary)" }}
+                          >
+                            {feature}
+                          </span>
+                        </div>
+                      </StaggerItem>
+                    ))}
+                  </StaggerContainer>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+// END OF FILE: components/sections/ServicesSection.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/three/HeroScene.tsx
+
+/* eslint-disable react-hooks/purity */
+"use client";
+
+import React, { useRef, useMemo } from "react";
+import { Canvas, useFrame, extend } from "@react-three/fiber";
+import { shaderMaterial } from "@react-three/drei";
+import * as THREE from "three";
+
+// ── Particle Network ──────────────────────────────────────────────────────────
+function ParticleNetwork() {
+  const pointsRef = useRef<THREE.Points>(null!);
+  const count = 3000;
+
+  const { positions, colors, velocities } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const vel = new Float32Array(count * 3);
+    const c1 = new THREE.Color("#b87333");
+    const c2 = new THREE.Color("#f0ece6");
+    const palette = [c1, c2];
+    for (let i = 0; i < count; i++) {
+      const r = 12 + Math.random() * 8;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      pos[i * 3 + 2] = r * Math.cos(phi);
+      vel[i * 3] = (Math.random() - 0.5) * 0.003;
+      vel[i * 3 + 1] = (Math.random() - 0.5) * 0.003;
+      vel[i * 3 + 2] = (Math.random() - 0.5) * 0.003;
+      const c = palette[Math.floor(Math.random() * palette.length)].clone();
+      col[i * 3] = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
+    }
+    return { positions: pos, colors: col, velocities: vel };
+  }, []);
+
+  useFrame((state) => {
+    if (!pointsRef.current) return;
+    const t = state.clock.elapsedTime;
+    pointsRef.current.rotation.y = t * 0.04;
+    pointsRef.current.rotation.x = Math.sin(t * 0.02) * 0.15;
+
+    const pos = pointsRef.current.geometry.attributes.position.array as Float32Array;
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      pos[i3] += velocities[i3];
+      pos[i3 + 1] += velocities[i3 + 1] + Math.sin(t * 0.5 + i * 0.01) * 0.001;
+      pos[i3 + 2] += velocities[i3 + 2];
+    }
+    pointsRef.current.geometry.attributes.position.needsUpdate = true;
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.06}
+        vertexColors
+        transparent
+        opacity={0.75}
+        sizeAttenuation
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+// ── Ring Geometry ──────────────────────────────────────────────────────────────
+function EnergyRing({
+  radius,
+  thickness,
+  color,
+  speed,
+  tilt,
+}: {
+  radius: number;
+  thickness: number;
+  color: string;
+  speed: number;
+  tilt: [number, number, number];
+}) {
+  const meshRef = useRef<THREE.Mesh>(null!);
+
+  useFrame((state) => {
+    if (!meshRef.current) return;
+    meshRef.current.rotation.z = state.clock.elapsedTime * speed;
+    meshRef.current.rotation.x = tilt[0] + Math.sin(state.clock.elapsedTime * 0.3) * 0.1;
+  });
+
+  return (
+    <mesh ref={meshRef} rotation={tilt}>
+      <torusGeometry args={[radius, thickness, 2, 80]} />
+      <meshBasicMaterial
+        color={color}
+        transparent
+        opacity={0.15}
+        side={THREE.DoubleSide}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+// ── Core Sphere ────────────────────────────────────────────────────────────────
+function CoreSphere() {
+  const meshRef = useRef<THREE.Mesh>(null!);
+  const glowRef = useRef<THREE.Mesh>(null!);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (meshRef.current) {
+      meshRef.current.rotation.y = t * 0.2;
+      meshRef.current.rotation.z = t * 0.1;
+    }
+    if (glowRef.current) {
+      const pulse = 1 + Math.sin(t * 1.5) * 0.08;
+      glowRef.current.scale.setScalar(pulse);
+    }
+  });
+
+  return (
+    <group>
+      {/* Inner core */}
+      <mesh ref={meshRef}>
+        <icosahedronGeometry args={[1.2, 4]} />
+        <meshBasicMaterial
+          color="#b87333"
+          transparent
+          opacity={0.12}
+          wireframe
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+      {/* Glow */}
+      <mesh ref={glowRef}>
+        <sphereGeometry args={[1.8, 32, 32]} />
+        <meshBasicMaterial
+          color="#b87333"
+          transparent
+          opacity={0.04}
+          side={THREE.BackSide}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+// ── Orbiting Nodes ─────────────────────────────────────────────────────────────
+function OrbitingNodes() {
+  const groupRef = useRef<THREE.Group>(null!);
+  const nodes = useMemo(() =>
+    Array.from({ length: 6 }, (_, i) => ({
+      angle: (i / 6) * Math.PI * 2,
+      radius: 4 + (i % 3) * 0.8,
+      height: (Math.random() - 0.5) * 2,
+      color: i % 2 === 0 ? "#b87333" : "#f0ece6",
+      speed: 0.4 + i * 0.05,
+    })), []);
+
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    const t = state.clock.elapsedTime;
+    groupRef.current.children.forEach((child, i) => {
+      const n = nodes[i];
+      child.position.x = Math.cos(t * n.speed + n.angle) * n.radius;
+      child.position.z = Math.sin(t * n.speed + n.angle) * n.radius;
+      child.position.y = n.height + Math.sin(t * 0.8 + i) * 0.4;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {nodes.map((n, i) => (
+        <mesh key={i}>
+          <sphereGeometry args={[0.12, 12, 12]} />
+          <meshBasicMaterial
+            color={n.color}
+            transparent
+            opacity={0.9}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// ── Scene ─────────────────────────────────────────────────────────────────────
+function Scene() {
+  return (
+    <>
+      <color attach="background" args={["#080808"]} />
+      <ambientLight intensity={0.5} />
+      <ParticleNetwork />
+      <CoreSphere />
+      <OrbitingNodes />
+      <EnergyRing radius={3} thickness={0.015} color="#b87333" speed={0.4} tilt={[Math.PI / 4, 0, 0]} />
+      <EnergyRing radius={4.5} thickness={0.01} color="#b87333" speed={-0.25} tilt={[Math.PI / 6, Math.PI / 5, 0]} />
+      <EnergyRing radius={6} thickness={0.008} color="#b87333" speed={0.18} tilt={[Math.PI / 2.5, Math.PI / 4, 0]} />
+    </>
+  );
+}
+
+// ── Export ────────────────────────────────────────────────────────────────────
+export default function HeroScene() {
+  return (
+    <Canvas
+      camera={{ position: [0, 0, 14], fov: 60 }}
+      gl={{
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.2,
+      }}
+      dpr={[1, 1.5]}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+    >
+      <Scene />
+    </Canvas>
+  );
+}
+
+
+function ParticleField() {
+  const meshRef = useRef<THREE.Points>(null!);
+  const count = 2000;
+
+  const positions = React.useMemo(() => {
+   
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      // eslint-disable-next-line react-hooks/purity
+      pos[i * 3] = (Math.random() - 0.5) * 20;
+      // eslint-disable-next-line react-hooks/purity
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+    }
+    return pos;
+  }, []);
+
+  const colors = React.useMemo(() => {
+    
+    const col = new Float32Array(count * 3);
+    const c1 = new THREE.Color("#b87333");
+    const c2 = new THREE.Color("#f0ece6");
+    for (let i = 0; i < count; i++) {
+      const t = Math.random();
+      const c = c1.clone().lerp(c2, t);
+      col[i * 3] = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
+    }
+    return col;
+  }, []);
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.x = state.clock.elapsedTime * 0.02;
+      meshRef.current.rotation.y = state.clock.elapsedTime * 0.03;
+
+      const positions = meshRef.current.geometry.attributes.position
+        .array as Float32Array;
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        positions[i3 + 1] +=
+          Math.sin(state.clock.elapsedTime * 0.5 + i * 0.01) * 0.002;
+      }
+      meshRef.current.geometry.attributes.position.needsUpdate = true;
+    }
+  });
+
+  return (
+    <points ref={meshRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[positions, 3]}
+        />
+        <bufferAttribute
+          attach="attributes-color"
+          args={[colors, 3]}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.04}
+        vertexColors
+        transparent
+        opacity={0.8}
+        sizeAttenuation
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+function FloatingOrb({
+  position,
+  color,
+  scale,
+  speed,
+}: {
+  position: [number, number, number];
+  color: string;
+  scale: number;
+  speed: number;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null!);
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      meshRef.current.position.y =
+        position[1] + Math.sin(state.clock.elapsedTime * speed) * 0.5;
+      meshRef.current.position.x =
+        position[0] + Math.cos(state.clock.elapsedTime * speed * 0.7) * 0.3;
+    }
+  });
+
+  return (
+    <mesh ref={meshRef} position={position} scale={scale}>
+      <sphereGeometry args={[1, 32, 32]} />
+      <meshStandardMaterial
+        color={color}
+        emissive={color}
+        emissiveIntensity={0.5}
+        transparent
+        opacity={0.3}
+        wireframe
+      />
+    </mesh>
+  );
+}
+
+function ConnectionLines() {
+  const lineRef = useRef<THREE.LineSegments>(null!);
+
+  const positions = React.useMemo(() => {
+    
+    const pos = new Float32Array(60 * 3);
+    for (let i = 0; i < 30; i++) {
+      const i6 = i * 6;
+      pos[i6] = (Math.random() - 0.5) * 10;
+      pos[i6 + 1] = (Math.random() - 0.5) * 10;
+      pos[i6 + 2] = (Math.random() - 0.5) * 10;
+      pos[i6 + 3] = (Math.random() - 0.5) * 10;
+      pos[i6 + 4] = (Math.random() - 0.5) * 10;
+      pos[i6 + 5] = (Math.random() - 0.5) * 10;
+    }
+    return pos;
+  }, []);
+
+  useFrame((state) => {
+    if (lineRef.current) {
+      lineRef.current.rotation.y = state.clock.elapsedTime * 0.01;
+    }
+  });
+
+  return (
+    <lineSegments ref={lineRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[positions, 3]}
+        />
+      </bufferGeometry>
+      <lineBasicMaterial
+        color="#b87333"
+        transparent
+        opacity={0.1}
+        blending={THREE.AdditiveBlending}
+      />
+    </lineSegments>
+  );
+}
+// END OF FILE: components/three/HeroScene.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/three/WaveTerrain.tsx
+
+"use client";
+
+import React, { useRef, useMemo } from "react";
+import { useFrame, extend } from "@react-three/fiber";
+import { shaderMaterial } from "@react-three/drei";
+import * as THREE from "three";
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  WAVE TERRAIN — ACT 1 : L'Océan Filiforme
+//  Un océan de lignes ondulantes utilisant Simplex Noise pour créer
+//  des vagues organiques avec le style cuivré/or d'EshopNova
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ── Simplex 3D Noise GLSL ──────────────────────────────────────────────────────
+const simplexNoise3D = /* glsl */ `
+vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+float snoise(vec3 v) { 
+  const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+  vec3 i  = floor(v + dot(v, C.yyy));
+  vec3 x0 = v - i + dot(i, C.xxx);
+
+  vec3 g = step(x0.yzx, x0.xyz);
+  vec3 l = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy);
+  vec3 i2 = max(g.xyz, l.zxy);
+
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy;
+  vec3 x3 = x0 - D.yyy;
+
+  i = mod289(i); 
+  vec4 p = permute(permute(permute( 
+             i.z + vec4(0.0, i1.z, i2.z, 1.0))
+           + i.y + vec4(0.0, i1.y, i2.y, 1.0)) 
+           + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+
+  float n_ = 0.142857142857;
+  vec3  ns = n_ * D.wyz - D.xzx;
+
+  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+
+  vec4 x_ = floor(j * ns.z);
+  vec4 y_ = floor(j - 7.0 * x_);
+
+  vec4 x = x_ *ns.x + ns.yyyy;
+  vec4 y = y_ *ns.x + ns.yyyy;
+  vec4 h = 1.0 - abs(x) - abs(y);
+
+  vec4 b0 = vec4(x.xy, y.xy);
+  vec4 b1 = vec4(x.zw, y.zw);
+
+  vec4 s0 = floor(b0)*2.0 + 1.0;
+  vec4 s1 = floor(b1)*2.0 + 1.0;
+  vec4 sh = -step(h, vec4(0.0));
+
+  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+  vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+
+  vec3 p0 = vec3(a0.xy, h.x);
+  vec3 p1 = vec3(a0.zw, h.y);
+  vec3 p2 = vec3(a1.xy, h.z);
+  vec3 p3 = vec3(a1.zw, h.w);
+
+  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+  p0 *= norm.x;
+  p1 *= norm.y;
+  p2 *= norm.z;
+  p3 *= norm.w;
+
+  vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+  m = m * m;
+  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+}
+`;
+
+// ── Vertex Shader ──────────────────────────────────────────────────────────────
+const vertexShader = /* glsl */ `
+${simplexNoise3D}
+
+uniform float uTime;
+uniform float uWaveAmplitude;
+uniform float uWaveFrequency;
+uniform float uNoiseScale;
+uniform float uScrollProgress;
+
+varying vec2 vUv;
+varying float vElevation;
+varying float vDistortion;
+
+void main() {
+  vUv = uv;
+  
+  vec3 pos = position;
+  
+  // Multi-layered organic wave animation
+  float noiseVal1 = snoise(vec3(pos.x * uNoiseScale, pos.y * uNoiseScale, uTime * 0.3));
+  float noiseVal2 = snoise(vec3(pos.x * uNoiseScale * 2.0, pos.y * uNoiseScale * 2.0, uTime * 0.5 + 100.0));
+  float noiseVal3 = snoise(vec3(pos.x * uNoiseScale * 0.5, pos.y * uNoiseScale * 0.5, uTime * 0.15 + 200.0));
+  
+  // Combine waves for organic movement
+  float wave = sin(pos.x * uWaveFrequency + uTime * 0.8) * 0.5;
+  wave += sin(pos.y * uWaveFrequency * 0.7 + uTime * 0.6) * 0.3;
+  wave += cos((pos.x + pos.y) * uWaveFrequency * 0.5 + uTime * 0.4) * 0.2;
+  
+  // Final elevation with noise
+  float elevation = wave * uWaveAmplitude;
+  elevation += noiseVal1 * uWaveAmplitude * 0.8;
+  elevation += noiseVal2 * uWaveAmplitude * 0.4;
+  elevation += noiseVal3 * uWaveAmplitude * 1.2;
+  
+  // Fade effect based on scroll progress (terrain dissipates as user scrolls)
+  float scrollFade = 1.0 - smoothstep(0.0, 0.3, uScrollProgress);
+  elevation *= scrollFade;
+  
+  pos.z += elevation;
+  
+  vElevation = elevation;
+  vDistortion = noiseVal1 + noiseVal2 * 0.5;
+  
+  vec4 modelPosition = modelMatrix * vec4(pos, 1.0);
+  vec4 viewPosition = viewMatrix * modelPosition;
+  vec4 projectedPosition = projectionMatrix * viewPosition;
+  
+  gl_Position = projectedPosition;
+}
+`;
+
+// ── Fragment Shader (Wireframe Style) ──────────────────────────────────────────
+const fragmentShader = /* glsl */ `
+uniform float uTime;
+uniform vec3 uColorAccent;
+uniform vec3 uColorSecondary;
+uniform float uOpacity;
+uniform float uScrollProgress;
+
+varying vec2 vUv;
+varying float vElevation;
+varying float vDistortion;
+
+void main() {
+  // Wireframe-style rendering using UV coordinates
+  vec2 grid = abs(fract(vUv * 60.0 - 0.5) - 0.5) / fwidth(vUv * 60.0);
+  float line = min(grid.x, grid.y);
+  float wireframe = 1.0 - min(line, 1.0);
+  
+  // Add secondary grid for depth
+  vec2 grid2 = abs(fract(vUv * 20.0 - 0.5) - 0.5) / fwidth(vUv * 20.0);
+  float line2 = min(grid2.x, grid2.y);
+  float wireframe2 = 1.0 - min(line2, 1.0);
+  
+  // Mix colors based on elevation and distortion
+  float colorMix = smoothstep(-1.0, 1.0, vElevation * 2.0 + vDistortion * 0.3);
+  vec3 color = mix(uColorSecondary, uColorAccent, colorMix);
+  
+  // Glow effect based on elevation
+  float glow = smoothstep(0.0, 1.5, abs(vElevation)) * 0.5;
+  color += uColorAccent * glow;
+  
+  // Combine wireframes
+  float finalWire = wireframe * 0.8 + wireframe2 * 0.3;
+  
+  // Distance fade (horizon effect)
+  float distanceFade = 1.0 - smoothstep(0.2, 0.9, vUv.y);
+  distanceFade *= 1.0 - smoothstep(0.1, 0.8, 1.0 - vUv.y);
+  
+  // Radial fade from center
+  vec2 center = vUv - 0.5;
+  float radialFade = 1.0 - smoothstep(0.3, 0.7, length(center));
+  
+  // Scroll fade
+  float scrollFade = 1.0 - smoothstep(0.0, 0.4, uScrollProgress);
+  
+  // Pulsing effect
+  float pulse = sin(uTime * 2.0) * 0.1 + 0.9;
+  
+  float alpha = finalWire * distanceFade * radialFade * uOpacity * scrollFade * pulse;
+  
+  // Discard nearly transparent fragments for performance
+  if (alpha < 0.01) discard;
+  
+  gl_FragColor = vec4(color, alpha);
+}
+`;
+
+// ── Custom Shader Material ─────────────────────────────────────────────────────
+const WaveTerrainMaterial = shaderMaterial(
+  {
+    uTime: 0,
+    uWaveAmplitude: 1.2,
+    uWaveFrequency: 0.8,
+    uNoiseScale: 0.15,
+    uColorAccent: new THREE.Color("#b87333"),      // Cuivré/or EshopNova
+    uColorSecondary: new THREE.Color("#f0ece6"),   // Texte clair
+    uOpacity: 0.65,
+    uScrollProgress: 0,
+  },
+  vertexShader,
+  fragmentShader
+);
+
+extend({ WaveTerrainMaterial });
+
+// TypeScript declaration for the custom shader material
+/* eslint-disable @typescript-eslint/no-explicit-any */
+declare module "@react-three/fiber" {
+  interface ThreeElements {
+    waveTerrainMaterial: any;
+  }
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+// ── Props Interface ────────────────────────────────────────────────────────────
+interface WaveTerrainProps {
+  scrollProgress?: number;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+}
+
+// ── Main Component ─────────────────────────────────────────────────────────────
+export default function WaveTerrain({
+  scrollProgress = 0,
+  position = [0, -3, -15],
+  rotation = [-Math.PI * 0.35, 0, 0],
+  scale = 1,
+}: WaveTerrainProps) {
+  const meshRef = useRef<THREE.Mesh>(null!);
+  const materialRef = useRef<THREE.ShaderMaterial>(null!);
+
+  // Create highly subdivided plane for smooth waves
+  const geometry = useMemo(() => {
+    return new THREE.PlaneGeometry(50, 50, 256, 256);
+  }, []);
+
+  // Animation loop
+  useFrame((state) => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+      materialRef.current.uniforms.uScrollProgress.value = scrollProgress;
+    }
+    
+    // Subtle mesh rotation for organic feel
+    if (meshRef.current) {
+      meshRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.1) * 0.02;
+    }
+  });
+
+  return (
+    <mesh
+      ref={meshRef}
+      geometry={geometry}
+      position={position}
+      rotation={rotation}
+      scale={scale}
+    >
+      <waveTerrainMaterial
+        ref={materialRef}
+        transparent
+        side={THREE.DoubleSide}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </mesh>
+  );
+}
+
+// ── Secondary Component: Floating Grid Lines ──────────────────────────────────
+export function FloatingGridLines({
+  scrollProgress = 0,
+  count = 40,
+}: {
+  scrollProgress?: number;
+  count?: number;
+}) {
+  const groupRef = useRef<THREE.Group>(null!);
+
+  const lines = useMemo(() => {
+    const linesArray: { position: [number, number, number]; rotation: [number, number, number]; length: number; delay: number }[] = [];
+    
+    // Seed-based pseudo-random for stability
+    const seededRandom = (seed: number) => {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    
+    for (let i = 0; i < count; i++) {
+      linesArray.push({
+        position: [
+          (seededRandom(i * 9 + 1) - 0.5) * 40,
+          (seededRandom(i * 9 + 2) - 0.5) * 20,
+          (seededRandom(i * 9 + 3) - 0.5) * 30 - 15,
+        ],
+        rotation: [
+          seededRandom(i * 9 + 4) * Math.PI,
+          seededRandom(i * 9 + 5) * Math.PI,
+          seededRandom(i * 9 + 6) * Math.PI,
+        ],
+        length: 2 + seededRandom(i * 9 + 7) * 4,
+        delay: seededRandom(i * 9 + 8) * Math.PI * 2,
+      });
+    }
+    
+    return linesArray;
+  }, [count]);
+
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    
+    const t = state.clock.elapsedTime;
+    
+    groupRef.current.children.forEach((child, i) => {
+      const line = lines[i];
+      const mesh = child as THREE.Line;
+      
+      // Floating animation
+      mesh.position.y = line.position[1] + Math.sin(t * 0.5 + line.delay) * 0.5;
+      mesh.rotation.z = line.rotation[2] + t * 0.1;
+      
+      // Fade based on scroll
+      const material = mesh.material as THREE.LineBasicMaterial;
+      material.opacity = (1 - scrollProgress * 2) * 0.3;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {lines.map((line, i) => (
+        <line key={i}>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              args={[
+                new Float32Array([0, 0, 0, line.length, 0, 0]),
+                3,
+              ]}
+            />
+          </bufferGeometry>
+          <lineBasicMaterial
+            color="#b87333"
+            transparent
+            opacity={0.3}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </line>
+      ))}
+    </group>
+  );
+}
+
+// ── Ambient Particles ──────────────────────────────────────────────────────────
+export function AmbientParticles({
+  scrollProgress = 0,
+  count = 500,
+}: {
+  scrollProgress?: number;
+  count?: number;
+}) {
+  const pointsRef = useRef<THREE.Points>(null!);
+
+  const { positions, delays } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const del = new Float32Array(count);
+
+    // Seed-based pseudo-random for stability
+    const seededRandom = (seed: number) => {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    };
+
+    for (let i = 0; i < count; i++) {
+      // Distribute in a large volume using seeded random
+      pos[i * 3] = (seededRandom(i * 3 + 1) - 0.5) * 60;
+      pos[i * 3 + 1] = (seededRandom(i * 3 + 2) - 0.5) * 40;
+      pos[i * 3 + 2] = seededRandom(i * 3 + 3) * -50;
+      
+      del[i] = seededRandom(i * 7) * Math.PI * 2;
+    }
+
+    return { positions: pos, delays: del };
+  }, [count]);
+
+  useFrame((state) => {
+    if (!pointsRef.current) return;
+    
+    const t = state.clock.elapsedTime;
+    const pos = pointsRef.current.geometry.attributes.position.array as Float32Array;
+    
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      // Subtle floating movement
+      pos[i3 + 1] += Math.sin(t * 0.3 + delays[i]) * 0.002;
+      pos[i3] += Math.cos(t * 0.2 + delays[i]) * 0.001;
+    }
+    
+    pointsRef.current.geometry.attributes.position.needsUpdate = true;
+    
+    // Fade based on scroll
+    const material = pointsRef.current.material as THREE.PointsMaterial;
+    material.opacity = Math.max(0, 0.6 - scrollProgress * 1.5);
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#b87333"
+        size={0.05}
+        transparent
+        opacity={0.6}
+        sizeAttenuation
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+// END OF FILE: components/three/WaveTerrain.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/ui/Animations.tsx
+
+"use client";
+
+import React, { useRef, useEffect, useState } from "react";
+import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
+
+const ease = [0.25, 0.1, 0.25, 1] as const;
+const easeOut = [0.16, 1, 0.3, 1] as const;
+
+// ── Fade + slide up ──────────────────────────────────────────────────────────
+export function Reveal({
+  children,
+  delay = 0,
+  className = "",
+  y = 40,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+  y?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.9, delay, ease: easeOut }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// ── Text clip reveal (text slides up from below) ─────────────────────────────
+export function RevealText({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <motion.div
+        initial={{ y: "105%", opacity: 0 }}
+        whileInView={{ y: 0, opacity: 1 }}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 1.1, delay, ease: [0.33, 1, 0.68, 1] }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+// ── Horizontal accent line ───────────────────────────────────────────────────
+export function LineReveal({
+  delay = 0,
+  color = "var(--border)",
+}: {
+  delay?: number;
+  color?: string;
+}) {
+  return (
+    <motion.div
+      className="h-px w-full"
+      initial={{ scaleX: 0, opacity: 0 }}
+      whileInView={{ scaleX: 1, opacity: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 1.3, delay, ease: easeOut }}
+      style={{ transformOrigin: "left", background: color }}
+    />
+  );
+}
+
+// ── Animated number counter ──────────────────────────────────────────────────
+export function Counter({
+  value,
+  suffix = "",
+  className = "",
+}: {
+  value: number;
+  suffix?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    let start = 0;
+    const duration = 1800;
+    const startTime = performance.now();
+    const animate = (now: number) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.floor(eased * value));
+      if (progress < 1) requestAnimationFrame(animate);
+      else setCount(value);
+    };
+    requestAnimationFrame(animate);
+  }, [inView, value]);
+
+  return (
+    <span ref={ref} className={className}>
+      {count}{suffix}
+    </span>
+  );
+}
+
+// ── Stagger children wrapper ─────────────────────────────────────────────────
+export function StaggerContainer({
+  children,
+  className = "",
+  stagger = 0.08,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  stagger?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-60px" }}
+      variants={{
+        hidden: {},
+        visible: { transition: { staggerChildren: stagger } },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      className={className}
+      variants={{
+        hidden: { opacity: 0, y: 35 },
+        visible: { opacity: 1, y: 0, transition: { duration: 0.85, ease: easeOut } },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// ── Magnetic hover button ────────────────────────────────────────────────────
+export function MagneticButton({
+  children,
+  className = "",
+  strength = 0.4,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  strength?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 200, damping: 15 });
+  const springY = useSpring(y, { stiffness: 200, damping: 15 });
+
+  const handleMove = (e: React.MouseEvent) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    x.set((e.clientX - rect.left - rect.width / 2) * strength);
+    y.set((e.clientY - rect.top - rect.height / 2) * strength);
+  };
+  const handleLeave = () => { x.set(0); y.set(0); };
+
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      style={{ x: springX, y: springY }}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// ── Glowing tag/badge ────────────────────────────────────────────────────────
+export function GlowBadge({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.85 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, ease: easeOut }}
+      className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.2em]"
+      style={{
+        background: "rgba(184,115,51,0.10)",
+        border: "1px solid rgba(184,115,51,0.24)",
+        color: "var(--accent)",
+      }}
+    >
+      <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "var(--accent)" }} />
+      {children}
+    </motion.div>
+  );
+}
+// END OF FILE: components/ui/Animations.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/ui/CursorGlow.tsx
+
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+
+export default function CursorGlow() {
+  const cursorX = useMotionValue(-200);
+  const cursorY = useMotionValue(-200);
+  const dotX = useMotionValue(-200);
+  const dotY = useMotionValue(-200);
+
+  const springConfig = { stiffness: 100, damping: 18, mass: 0.5 };
+  const smoothX = useSpring(cursorX, springConfig);
+  const smoothY = useSpring(cursorY, springConfig);
+
+  const [hovered, setHovered] = useState(false);
+  const [clicking, setClicking] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const isMobile = window.matchMedia("(pointer: coarse)").matches;
+    if (isMobile) return;
+
+    const move = (e: MouseEvent) => {
+      cursorX.set(e.clientX);
+      cursorY.set(e.clientY);
+      dotX.set(e.clientX);
+      dotY.set(e.clientY);
+      if (!isVisible) setIsVisible(true);
+    };
+
+    const enter = () => setIsVisible(true);
+    const leave = () => setIsVisible(false);
+    const down = () => setClicking(true);
+    const up = () => setClicking(false);
+
+    const checkHover = (e: MouseEvent) => {
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      if (el) {
+        const tag = (el as HTMLElement).tagName;
+        const cursor = window.getComputedStyle(el).cursor;
+        setHovered(
+          tag === "A" || tag === "BUTTON" ||
+          cursor === "pointer" ||
+          el.closest("a, button") !== null
+        );
+      }
+    };
+
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mousemove", checkHover);
+    window.addEventListener("mouseenter", enter);
+    window.addEventListener("mouseleave", leave);
+    window.addEventListener("mousedown", down);
+    window.addEventListener("mouseup", up);
+
+    return () => {
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mousemove", checkHover);
+      window.removeEventListener("mouseenter", enter);
+      window.removeEventListener("mouseleave", leave);
+      window.removeEventListener("mousedown", down);
+      window.removeEventListener("mouseup", up);
+    };
+  }, [isVisible]);
+
+  return (
+    <>
+      {/* Large trailing circle */}
+      <motion.div
+        className="fixed top-0 left-0 pointer-events-none z-[9999] rounded-full"
+        style={{
+          x: smoothX,
+          y: smoothY,
+          translateX: "-50%",
+          translateY: "-50%",
+          opacity: isVisible ? 1 : 0,
+        }}
+        animate={{
+          width: hovered ? 64 : clicking ? 20 : 36,
+          height: hovered ? 64 : clicking ? 20 : 36,
+          background: hovered
+            ? "rgba(184,115,51,0.14)"
+            : "transparent",
+          border: hovered
+            ? "1.5px solid rgba(184,115,51,0.65)"
+            : "1.5px solid rgba(255,255,255,0.35)",
+        }}
+        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+      />
+      {/* Small instant dot */}
+      <motion.div
+        className="fixed top-0 left-0 pointer-events-none z-[9999] rounded-full w-1.5 h-1.5"
+        style={{
+          x: dotX,
+          y: dotY,
+          translateX: "-50%",
+          translateY: "-50%",
+          background: hovered ? "var(--accent)" : "var(--fg)",
+          opacity: isVisible ? 1 : 0,
+          scale: clicking ? 0.5 : 1,
+        }}
+      />
+    </>
+  );
+}
+// END OF FILE: components/ui/CursorGlow.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/components/ui/LoadingScreen.tsx
+
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+export default function LoadingScreen() {
+  const [progress, setProgress] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const steps = [
+      { target: 30, delay: 100, duration: 400 },
+      { target: 65, delay: 600, duration: 300 },
+      { target: 90, delay: 1000, duration: 400 },
+      { target: 100, delay: 1500, duration: 300 },
+    ];
+
+    steps.forEach(({ target, delay, duration }) => {
+      setTimeout(() => {
+        const start = Date.now();
+        const startVal = progress;
+        const tick = () => {
+          const elapsed = Date.now() - start;
+          const t = Math.min(elapsed / duration, 1);
+          setProgress((p) => {
+            const next = startVal + (target - startVal) * (1 - Math.pow(1 - t, 2));
+            return Math.max(p, Math.round(next));
+          });
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, delay);
+    });
+
+    setTimeout(() => setDone(true), 2200);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {!done && (
+        <motion.div
+          key="loader"
+          className="fixed inset-0 z-[9998] flex flex-col items-center justify-center"
+          style={{ background: "#080808" }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {/* Logo */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-16"
+          >
+            <p
+              className="font-display text-3xl font-extrabold tracking-[-0.03em] uppercase"
+              style={{ color: "var(--fg)" }}
+            >
+              Eshop
+              <span style={{ color: "var(--accent)" }}>Nova</span>
+            </p>
+          </motion.div>
+
+          {/* Progress track */}
+          <div className="w-48 flex flex-col gap-3">
+            <div
+              className="w-full h-px overflow-hidden"
+              style={{ background: "rgba(255,255,255,0.06)" }}
+            >
+              <motion.div
+                className="h-full"
+                style={{ background: "var(--accent)" }}
+                initial={{ width: "0%" }}
+                animate={{ width: `${progress}%` }}
+                transition={{ ease: "easeOut", duration: 0.3 }}
+              />
+            </div>
+            <div className="flex justify-between items-center">
+              <span
+                className="text-[10px] uppercase tracking-[0.2em]"
+                style={{ color: "rgba(255,255,255,0.2)" }}
+              >
+                Loading
+              </span>
+              <span
+                className="text-[10px] font-mono"
+                style={{ color: "rgba(255,255,255,0.35)" }}
+              >
+                {progress}%
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom text */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.25 }}
+            transition={{ delay: 0.5, duration: 0.8 }}
+            className="absolute bottom-8 text-[10px] uppercase tracking-[0.3em]"
+            style={{ color: "var(--fg-muted)" }}
+          >
+            NeureNova — 2026
+          </motion.p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+// END OF FILE: components/ui/LoadingScreen.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/contexts/LocaleContext.tsx
+
+"use client";
+
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { Locale, translations, TranslationKey } from "@/lib/i18n";
+
+interface LocaleContextType {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  t: TranslationKey;
+}
+
+const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
+
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocale] = useState<Locale>("fr");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("eshopnova-locale") as Locale | null;
+    if (saved && ["fr", "en", "zh"].includes(saved)) {
+      setLocale(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("eshopnova-locale", locale);
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  const t = translations[locale];
+
+  return (
+    <LocaleContext.Provider value={{ locale, setLocale, t }}>
+      {children}
+    </LocaleContext.Provider>
+  );
+}
+
+export function useLocale() {
+  const context = useContext(LocaleContext);
+  if (!context) {
+    throw new Error("useLocale must be used within a LocaleProvider");
+  }
+  return context;
+}
+// END OF FILE: contexts/LocaleContext.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/contexts/ThemeContext.tsx
+
+"use client";
+
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+
+type Theme = "dark" | "light";
+
+interface ThemeContextType {
+  theme: Theme;
+  toggleTheme: () => void;
+}
+
+const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(() => {
+    if (typeof window === "undefined") return "dark";
+    const saved = localStorage.getItem("eshopnova-theme") as Theme | null;
+    if (saved && ["dark", "light"].includes(saved)) {
+      return saved;
+    } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+      return "light";
+    }
+    return "dark";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("eshopnova-theme", theme);
+    document.documentElement.classList.remove("dark", "light");
+    document.documentElement.classList.add(theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider");
+  }
+  return context;
+}
+// END OF FILE: contexts/ThemeContext.tsx
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/eslint.config.mjs
+
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+// END OF FILE: eslint.config.mjs
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/.gitignore
+
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+// END OF FILE: .gitignore
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/lib/i18n.ts
+
+export type Locale = "fr" | "en" | "zh";
+
+export const locales: Locale[] = ["fr", "en", "zh"];
+
+export const localeNames: Record<Locale, string> = {
+  fr: "Français",
+  en: "English",
+  zh: "中文",
+};
+
+export const translations = {
+  fr: {
+    nav: {
+      home: "Accueil",
+      about: "À propos",
+      services: "Services",
+      innovation: "Innovation",
+      features: "Fonctionnalités",
+      contact: "Contact",
+      demo: "Démo",
+    },
+    hero: {
+      tagline: "L'avenir du commerce en ligne",
+      subtitle:
+        "EshopNova révolutionne le e-commerce avec une marketplace innovante, des boutiques SaaS clé en main et des sites sur-mesure — le tout dans un écosystème B2B connecté.",
+      cta: "Découvrir la plateforme",
+      ctaSecondary: "Demander une démo",
+    },
+    about: {
+      badge: "À propos",
+      title: "Réinventer le commerce électronique",
+      description:
+        "EshopNova est né de la vision de NeureNova : créer un écosystème complet où chaque acteur du e-commerce peut prospérer. Notre plateforme marketplace électronique fusionne technologie de pointe et expérience utilisateur exceptionnelle.",
+      vision: "Notre Vision",
+      visionText:
+        "Rendre le commerce en ligne accessible, puissant et interconnecté pour tous les entrepreneurs du monde.",
+      mission: "Notre Mission",
+      missionText:
+        "Fournir les outils les plus avancés pour créer, gérer et faire croître des boutiques en ligne avec une infrastructure sécurisée et performante.",
+      values: "Nos Valeurs",
+      valuesText:
+        "Innovation constante, sécurité des données, transparence absolue et accompagnement personnalisé de chaque client.",
+    },
+    services: {
+      badge: "Nos Services",
+      title: "Trois piliers pour votre succès",
+      subtitle:
+        "Des solutions complètes adaptées à chaque besoin du commerce électronique.",
+      custom: {
+        title: "Sites E-Commerce Sur-Mesure",
+        description:
+          "Design unique, fonctionnalités avancées et architecture personnalisée pour votre marque. Chaque détail est pensé pour maximiser vos conversions.",
+        features: [
+          "Design UI/UX exclusif",
+          "Architecture scalable",
+          "Intégrations sur-mesure",
+          "Support dédié 24/7",
+        ],
+      },
+      saas: {
+        title: "Boutiques SaaS Clé en Main",
+        description:
+          "Lancez votre boutique en quelques minutes avec nos templates professionnels. Personnalisez, ajoutez vos produits et vendez immédiatement.",
+        features: [
+          "Templates premium",
+          "Configuration intuitive",
+          "Hébergement inclus",
+          "Mises à jour automatiques",
+        ],
+      },
+      marketplace: {
+        title: "Marketplace Centralisée",
+        description:
+          "Rejoignez notre supermarché en ligne où les clients parcourent tous les vendeurs et commandent depuis plusieurs boutiques simultanément.",
+        features: [
+          "Visibilité maximale",
+          "Panier multi-vendeurs",
+          "Logistique intégrée",
+          "Commission transparente",
+        ],
+      },
+    },
+    innovation: {
+      badge: "Innovation B2B",
+      title: "Le réseau qui connecte les boutiques",
+      subtitle:
+        "Notre innovation clé : un système de communication B2B sécurisé permettant aux boutiques de commander entre elles.",
+      description:
+        "Imaginez un réseau où Boutique A peut commander directement des produits à Boutique B, via une infrastructure sécurisée EshopNova. C'est la révolution du commerce inter-entrepreneurs.",
+      stats: {
+        security: "Sécurité",
+        securityValue: "Chiffrement de bout en bout",
+        speed: "Rapidité",
+        speedValue: "Transactions en temps réel",
+        network: "Réseau",
+        networkValue: "Connexions illimitées",
+      },
+      features: [
+        "Communication fluide entre acteurs du commerce",
+        "Commandes inter-boutiques automatisées",
+        "Infrastructure réseau sécurisée",
+        "Tableau de bord B2B dédié",
+      ],
+    },
+    features: {
+      badge: "Fonctionnalités",
+      title: "Technologie de pointe",
+      subtitle:
+        "Des fonctionnalités avancées pour une expérience e-commerce incomparable.",
+      items: [
+        {
+          title: "Intelligence Artificielle",
+          description:
+            "Recommandations personnalisées, analyse prédictive et automatisation intelligente.",
+        },
+        {
+          title: "Performance Optimale",
+          description:
+            "Infrastructure cloud haute disponibilité avec temps de chargement ultra-rapides.",
+        },
+        {
+          title: "Sécurité Avancée",
+          description:
+            "Chiffrement de bout en bout, conformité RGPD et protection contre les fraudes.",
+        },
+        {
+          title: "Analytics Temps Réel",
+          description:
+            "Tableaux de bord interactifs avec métriques clés et insights exploitables.",
+        },
+        {
+          title: "Multi-Devises & Langues",
+          description:
+            "Support de 50+ devises et traduction automatique dans 30+ langues.",
+        },
+        {
+          title: "API Ouverte",
+          description:
+            "Intégration avec vos outils existants via notre API RESTful documentée.",
+        },
+      ],
+    },
+    cta: {
+      title: "Prêt à révolutionner votre commerce ?",
+      subtitle:
+        "Rejoignez les entreprises qui transforment leur avenir avec EshopNova.",
+      primary: "Commencer gratuitement",
+      secondary: "Planifier une démo",
+    },
+    footer: {
+      description:
+        "La plateforme marketplace de nouvelle génération par NeureNova.",
+      product: "Produit",
+      company: "Entreprise",
+      legal: "Légal",
+      rights: "Tous droits réservés.",
+      privacy: "Confidentialité",
+      terms: "Conditions",
+    },
+  },
+
+  en: {
+    nav: {
+      home: "Home",
+      about: "About",
+      services: "Services",
+      innovation: "Innovation",
+      features: "Features",
+      contact: "Contact",
+      demo: "Demo",
+    },
+    hero: {
+      tagline: "The future of online commerce",
+      subtitle:
+        "EshopNova revolutionizes e-commerce with an innovative marketplace, turnkey SaaS stores and custom-built sites — all within a connected B2B ecosystem.",
+      cta: "Discover the platform",
+      ctaSecondary: "Request a demo",
+    },
+    about: {
+      badge: "About",
+      title: "Reinventing electronic commerce",
+      description:
+        "EshopNova was born from NeureNova's vision: to create a complete ecosystem where every e-commerce player can thrive. Our electronic marketplace platform merges cutting-edge technology with exceptional user experience.",
+      vision: "Our Vision",
+      visionText:
+        "Making online commerce accessible, powerful and interconnected for all entrepreneurs worldwide.",
+      mission: "Our Mission",
+      missionText:
+        "Providing the most advanced tools to create, manage and grow online stores with secure and high-performance infrastructure.",
+      values: "Our Values",
+      valuesText:
+        "Constant innovation, data security, absolute transparency and personalized support for every client.",
+    },
+    services: {
+      badge: "Our Services",
+      title: "Three pillars for your success",
+      subtitle:
+        "Complete solutions tailored to every e-commerce need.",
+      custom: {
+        title: "Custom E-Commerce Sites",
+        description:
+          "Unique design, advanced features and personalized architecture for your brand. Every detail is crafted to maximize your conversions.",
+        features: [
+          "Exclusive UI/UX design",
+          "Scalable architecture",
+          "Custom integrations",
+          "24/7 dedicated support",
+        ],
+      },
+      saas: {
+        title: "Turnkey SaaS Stores",
+        description:
+          "Launch your store in minutes with our professional templates. Customize, add your products and start selling immediately.",
+        features: [
+          "Premium templates",
+          "Intuitive setup",
+          "Hosting included",
+          "Automatic updates",
+        ],
+      },
+      marketplace: {
+        title: "Centralized Marketplace",
+        description:
+          "Join our online supermarket where customers browse all vendors and order from multiple stores simultaneously.",
+        features: [
+          "Maximum visibility",
+          "Multi-vendor cart",
+          "Integrated logistics",
+          "Transparent commission",
+        ],
+      },
+    },
+    innovation: {
+      badge: "B2B Innovation",
+      title: "The network that connects stores",
+      subtitle:
+        "Our key innovation: a secure B2B communication system allowing stores to order from each other.",
+      description:
+        "Imagine a network where Store A can directly order products from Store B, through EshopNova's secure infrastructure. This is the revolution of inter-entrepreneur commerce.",
+      stats: {
+        security: "Security",
+        securityValue: "End-to-end encryption",
+        speed: "Speed",
+        speedValue: "Real-time transactions",
+        network: "Network",
+        networkValue: "Unlimited connections",
+      },
+      features: [
+        "Seamless communication between commerce players",
+        "Automated inter-store ordering",
+        "Secure network infrastructure",
+        "Dedicated B2B dashboard",
+      ],
+    },
+    features: {
+      badge: "Features",
+      title: "Cutting-edge technology",
+      subtitle:
+        "Advanced features for an unmatched e-commerce experience.",
+      items: [
+        {
+          title: "Artificial Intelligence",
+          description:
+            "Personalized recommendations, predictive analytics and intelligent automation.",
+        },
+        {
+          title: "Optimal Performance",
+          description:
+            "High-availability cloud infrastructure with ultra-fast loading times.",
+        },
+        {
+          title: "Advanced Security",
+          description:
+            "End-to-end encryption, GDPR compliance and fraud protection.",
+        },
+        {
+          title: "Real-Time Analytics",
+          description:
+            "Interactive dashboards with key metrics and actionable insights.",
+        },
+        {
+          title: "Multi-Currency & Languages",
+          description:
+            "Support for 50+ currencies and automatic translation in 30+ languages.",
+        },
+        {
+          title: "Open API",
+          description:
+            "Integration with your existing tools via our documented RESTful API.",
+        },
+      ],
+    },
+    cta: {
+      title: "Ready to revolutionize your commerce?",
+      subtitle:
+        "Join the businesses transforming their future with EshopNova.",
+      primary: "Start for free",
+      secondary: "Schedule a demo",
+    },
+    footer: {
+      description:
+        "The next-generation marketplace platform by NeureNova.",
+      product: "Product",
+      company: "Company",
+      legal: "Legal",
+      rights: "All rights reserved.",
+      privacy: "Privacy",
+      terms: "Terms",
+    },
+  },
+
+  zh: {
+    nav: {
+      home: "首页",
+      about: "关于",
+      services: "服务",
+      innovation: "创新",
+      features: "功能",
+      contact: "联系",
+      demo: "演示",
+    },
+    hero: {
+      tagline: "在线商务的未来",
+      subtitle:
+        "EshopNova以创新的市场平台、即用型SaaS商店和定制网站彻底革新电子商务——一切尽在互联的B2B生态系统中。",
+      cta: "探索平台",
+      ctaSecondary: "申请演示",
+    },
+    about: {
+      badge: "关于我们",
+      title: "重新定义电子商务",
+      description:
+        "EshopNova源于NeureNova的愿景：创建一个完整的生态系统，让每个电商参与者都能蓬勃发展。我们的电子市场平台融合了尖端技术和卓越的用户体验。",
+      vision: "我们的愿景",
+      visionText: "让全球所有企业家都能获得强大、互联的在线商务。",
+      mission: "我们的使命",
+      missionText:
+        "提供最先进的工具来创建、管理和发展在线商店，配备安全高效的基础设施。",
+      values: "我们的价值观",
+      valuesText: "持续创新、数据安全、绝对透明和个性化客户支持。",
+    },
+    services: {
+      badge: "我们的服务",
+      title: "成功的三大支柱",
+      subtitle: "适应每种电商需求的完整解决方案。",
+      custom: {
+        title: "定制电商网站",
+        description:
+          "为您品牌打造独特设计、高级功能和个性化架构。每个细节都经过精心设计以最大化您的转化率。",
+        features: ["独家UI/UX设计", "可扩展架构", "定制集成", "24/7专属支持"],
+      },
+      saas: {
+        title: "即用型SaaS商店",
+        description:
+          "使用我们的专业模板几分钟内启动您的商店。自定义、添加产品并立即开始销售。",
+        features: ["高级模板", "直觉式配置", "包含托管", "自动更新"],
+      },
+      marketplace: {
+        title: "集中式市场平台",
+        description:
+          "加入我们的在线超市，客户可以浏览所有卖家并同时从多个商店订购。",
+        features: ["最大曝光度", "多卖家购物车", "综合物流", "透明佣金"],
+      },
+    },
+    innovation: {
+      badge: "B2B创新",
+      title: "连接商店的网络",
+      subtitle: "我们的关键创新：安全的B2B通信系统，允许商店之间相互订购。",
+      description:
+        "想象一个网络，商店A可以通过EshopNova的安全基础设施直接向商店B订购产品。这是企业间商务的革命。",
+      stats: {
+        security: "安全性",
+        securityValue: "端到端加密",
+        speed: "速度",
+        speedValue: "实时交易",
+        network: "网络",
+        networkValue: "无限连接",
+      },
+      features: [
+        "商业参与者之间的流畅沟通",
+        "自动化跨店订购",
+        "安全网络基础设施",
+        "专用B2B仪表板",
+      ],
+    },
+    features: {
+      badge: "功能特性",
+      title: "尖端技术",
+      subtitle: "先进功能带来无与伦比的电商体验。",
+      items: [
+        {
+          title: "人工智能",
+          description: "个性化推荐、预测分析和智能自动化。",
+        },
+        {
+          title: "最佳性能",
+          description: "高可用性云基础设施，超快加载速度。",
+        },
+        {
+          title: "高级安全",
+          description: "端到端加密、GDPR合规和欺诈防护。",
+        },
+        {
+          title: "实时分析",
+          description: "交互式仪表板，包含关键指标和可操作洞察。",
+        },
+        {
+          title: "多币种与多语言",
+          description: "支持50+种货币和30+种语言自动翻译。",
+        },
+        {
+          title: "开放API",
+          description: "通过我们记录完善的RESTful API与您现有工具集成。",
+        },
+      ],
+    },
+    cta: {
+      title: "准备好革新您的商务了吗？",
+      subtitle: "加入正在用EshopNova改变未来的企业。",
+      primary: "免费开始",
+      secondary: "预约演示",
+    },
+    footer: {
+      description: "NeureNova打造的新一代市场平台。",
+      product: "产品",
+      company: "公司",
+      legal: "法律",
+      rights: "版权所有。",
+      privacy: "隐私政策",
+      terms: "服务条款",
+    },
+  },
+} as const;
+
+export type TranslationKey = (typeof translations)[Locale];
+// END OF FILE: lib/i18n.ts
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/next.config.ts
+
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
+// END OF FILE: next.config.ts
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/next-env.d.ts
+
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+import "./.next/dev/types/routes.d.ts";
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+// END OF FILE: next-env.d.ts
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/package.json
+
+{
+  "name": "eshopnova",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.5.0",
+    "@types/animejs": "^3.1.13",
+    "@types/three": "^0.183.1",
+    "animejs": "^4.3.6",
+    "framer-motion": "^12.34.3",
+    "gsap": "^3.14.2",
+    "lucide-react": "^0.575.0",
+    "next": "16.1.6",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "three": "^0.183.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
+// END OF FILE: package.json
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/postcss.config.mjs
+
+const config = {
+  plugins: {
+    "@tailwindcss/postcss": {},
+  },
+};
+
+export default config;
+// END OF FILE: postcss.config.mjs
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/public/file.svg
+
+[Non-text file (e.g., binary, data, compressed) - Contents omitted]
+// END OF FILE: public/file.svg
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/public/globe.svg
+
+[Non-text file (e.g., binary, data, compressed) - Contents omitted]
+// END OF FILE: public/globe.svg
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/public/next.svg
+
+[Non-text file (e.g., binary, data, compressed) - Contents omitted]
+// END OF FILE: public/next.svg
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/public/vercel.svg
+
+[Non-text file (e.g., binary, data, compressed) - Contents omitted]
+// END OF FILE: public/vercel.svg
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/public/window.svg
+
+[Non-text file (e.g., binary, data, compressed) - Contents omitted]
+// END OF FILE: public/window.svg
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/README.md
+
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+
+## Getting Started
+
+First, run the development server:
+
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Learn More
+
+To learn more about Next.js, take a look at the following resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+// END OF FILE: README.md
+
+//---> PATH: /home/mbogneng-junior/Documents/5GI/bussiness/Deco_selon_thierry/eshopnova/tsconfig.json
+
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+// END OF FILE: tsconfig.json
+
